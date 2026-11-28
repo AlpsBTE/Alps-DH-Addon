@@ -20,7 +20,7 @@
 
 Client-only Fabric addon for [Distant Horizons](https://modrinth.com/mod/distanthorizons) that renders world stacks: several worlds stacked on top of each other show up as one continuous horizon. Made for the [Alps BTE](https://alps-bte.com) Build the Earth network, where the Alps are taller than Minecraft's build height and are split into vertically stacked worlds. Not an official Distant Horizons project.
 
-![View from the Säntis summit (2,502 m) in the Terra-2 world, looking down on the Terra-1 world, rendered as one continuous landscape](docs/images/santis-preview.png)
+![View from the Säntis summit (2,502 m) in the Terra-2 world, looking down on the Terra-1 world, rendered as one continuous landscape](docs/images/comparison-dh-addon.png)
 
 > [!IMPORTANT]
 > The addon needs the [Alps fork of the DHSupport server plugin](https://github.com/AlpsBTE/Alps-Distant-Horizons), which sends the stack information over its own channel. It does nothing in singleplayer or on servers with the standard DHSupport plugin, so it is safe to keep installed everywhere.
