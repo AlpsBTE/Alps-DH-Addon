@@ -1,0 +1,17 @@
+{
+	"required": false,
+	"minVersion": "0.8",
+	"package": "com.alpsbte.dhaddon.mixin",
+	"plugin": "com.alpsbte.dhaddon.compat.AddonMixinPlugin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"ClientLevelWrapperMixin",
+		"DhClientLevelMixin"
+	],
+	"injectors": {
+		"defaultRequire": 0
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

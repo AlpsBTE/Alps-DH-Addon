@@ -1,0 +1,26 @@
+package com.alpsbte.dhaddon;
+
+import com.alpsbte.dhaddon.net.ChannelMessage;
+
+import java.util.List;
+
+/** The production layout: Terra1 at offset 0, Terra2 at offset 4032 under the stack key. */
+public final class Fixtures {
+
+	public static final ChannelMessage.Layer TERRA1 = new ChannelMessage.Layer("minecraft:terra1", "Terra1", 0);
+	public static final ChannelMessage.Layer TERRA2 = new ChannelMessage.Layer("minecraft:terra2", "dhs-stack:alps-b0", 4032);
+
+	/** Extent -64..6063 in stack Y, as in the protocol document's example. No features. */
+	public static final ChannelMessage.Stack ALPS = alps(0);
+
+	private Fixtures() {}
+
+	/** {@link #ALPS} with these features. */
+	public static ChannelMessage.Stack alps(int features) {
+		return alps(features, -64, 6063, 0, 0);
+	}
+
+	public static ChannelMessage.Stack alps(int features, int extentMinY, int extentMaxY, int windowBase, float nearLods) {
+		return new ChannelMessage.Stack("alps", features, extentMinY, extentMaxY, windowBase, nearLods, List.of(TERRA1, TERRA2));
+	}
+}
