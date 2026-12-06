@@ -18,11 +18,24 @@ class FeatureCheckTest {
 
 	static final SelfCheck.Result NO_OVERWRITE_OK = result(Feature.NO_OVERWRITE, SelfCheck.Status.OK);
 	static final SelfCheck.Result WINDOW_OK = result(Feature.STACK_WINDOW, SelfCheck.Status.OK);
+	static final SelfCheck.Result EXTENDED_OK = result(Feature.EXTENDED_HEIGHT, SelfCheck.Status.OK);
 
 	@Test
 	void everythingWorkingOffersEveryImplementedFeature() {
-		int implemented = Feature.NO_OVERWRITE.mask() | Feature.CULLING.mask() | Feature.NEAR_LODS.mask() | Feature.STACK_WINDOW.mask();
-		assertEquals(implemented, FeatureCheck.available(List.of(NO_OVERWRITE_OK, WINDOW_OK), true, true));
+		int implemented = Feature.NO_OVERWRITE.mask() | Feature.CULLING.mask() | Feature.NEAR_LODS.mask() | Feature.STACK_WINDOW.mask()
+				| Feature.EXTENDED_HEIGHT.mask();
+		assertEquals(implemented, FeatureCheck.available(List.of(NO_OVERWRITE_OK, WINDOW_OK, EXTENDED_OK, EXTENDED_OK), true, true));
+	}
+
+	@Test
+	void extendedHeightNeedsAllItsHooksAndTheStackWindow() {
+		// One failed overwrite of the layout is enough to not offer it.
+		List<SelfCheck.Result> oneFailed = List.of(NO_OVERWRITE_OK, WINDOW_OK, EXTENDED_OK, result(Feature.EXTENDED_HEIGHT, SelfCheck.Status.NOT_APPLIED));
+		assertEquals(0, FeatureCheck.available(oneFailed, false, false) & Feature.EXTENDED_HEIGHT.mask());
+
+		List<SelfCheck.Result> noWindow = List.of(NO_OVERWRITE_OK, result(Feature.STACK_WINDOW, SelfCheck.Status.TARGET_MISSING), EXTENDED_OK);
+		assertEquals(0, FeatureCheck.available(noWindow, false, false) & Feature.EXTENDED_HEIGHT.mask());
+		assertTrue(FeatureCheck.unavailableReason(Feature.EXTENDED_HEIGHT, noWindow, false, false).contains("stack window"));
 	}
 
 	@Test

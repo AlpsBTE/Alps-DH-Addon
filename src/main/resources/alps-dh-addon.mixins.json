@@ -6,7 +6,10 @@
 	"compatibilityLevel": "JAVA_25",
 	"client": [
 		"ClientLevelWrapperMixin",
-		"DhClientLevelMixin"
+		"DhClientLevelMixin",
+		"FullDataPointUtilMixin",
+		"RenderDataPointReducingListMixin",
+		"RenderDataPointUtilMixin"
 	],
 	"injectors": {
 		"defaultRequire": 0

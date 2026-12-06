@@ -51,6 +51,19 @@ class StackCullingTest {
 	}
 
 	@Test
+	void extendedHeightReachesTheSummit() {
+		int extended = WINDOW | ChannelProtocol.Feature.EXTENDED_HEIGHT.mask();
+		// Window base -64, 8191 blocks: stack Y -64..8126, clipped to the extent's top 6063.
+		ChannelMessage.Stack stack = new ChannelMessage.Stack("alps", extended, -64, 6063, -64, 0, List.of(TERRA1, TERRA2), 8191);
+		assertEquals(range(-64, 6064), StackCulling.windowInLevel(stack, TERRA1));
+		assertEquals(range(-4096, 2032), StackCulling.windowInLevel(stack, TERRA2));
+
+		// The same height without EXTENDED_HEIGHT is ignored: 4095 blocks.
+		ChannelMessage.Stack notExtended = new ChannelMessage.Stack("alps", WINDOW, -64, 6063, -64, 0, List.of(TERRA1, TERRA2), 8191);
+		assertEquals(range(-64, 4031), StackCulling.windowInLevel(notExtended, TERRA1));
+	}
+
+	@Test
 	void windowIsClippedToTheExtent() {
 		assertEquals(range(0, 101), StackCulling.windowInLevel(alps(WINDOW, 0, 100, 0, 0), TERRA1));
 		// An extent entirely above the window leaves nothing to draw: the whole window, still from the server.
@@ -70,7 +83,7 @@ class StackCullingTest {
 
 	@Test
 	void extremeValuesDoNotOverflow() {
-		ChannelMessage.Stack huge = new ChannelMessage.Stack("huge", 0, Integer.MIN_VALUE, Integer.MAX_VALUE, 0, 0, List.of(TERRA1));
+		ChannelMessage.Stack huge = new ChannelMessage.Stack("huge", 0, Integer.MIN_VALUE, Integer.MAX_VALUE, 0, 0, List.of(TERRA1), ChannelProtocol.WINDOW_HEIGHT);
 		// The bottom goes below the int range, and the top's +1 above it.
 		ChannelMessage.Layer up = new ChannelMessage.Layer("minecraft:x", "x", 10);
 		assertEquals(range(Integer.MIN_VALUE, Integer.MAX_VALUE - 9), StackCulling.extentInLevel(huge, up, -64, 320));

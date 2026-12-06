@@ -1,6 +1,6 @@
 # Addon channel protocol
 
-Status: version 1. The addon and the [Alps fork of the DHSupport plugin](https://github.com/AlpsBTE/Alps-Distant-Horizons) both implement it, and both codecs are unit-tested against the example in section 4.4. The features `NO_OVERWRITE`, `CULLING`, `NEAR_LODS` and `STACK_WINDOW` are implemented on both sides; `Y_MAPPING` is reserved.
+Status: version 1. The addon and the [Alps fork of the DHSupport plugin](https://github.com/AlpsBTE/Alps-Distant-Horizons) both implement it, and both codecs are unit-tested against the examples in sections 4.4 and 4.5. The features `NO_OVERWRITE`, `CULLING`, `NEAR_LODS`, `STACK_WINDOW` and `EXTENDED_HEIGHT` (bit 4, section 8) are implemented on both sides.
 
 This document is the only shared definition between the DHSupport plugin and the Alps DH Addon. Neither repository depends on the other's code. Both repositories follow this file. A change to the wire format changes this file first.
 
@@ -82,9 +82,10 @@ A full snapshot of every stack that the addon may act on for this player. It rep
 | `features` | `u32` | Features enabled for this stack and this player: the `Hello` bits, intersected with what the stack's config enables and what the plugin implements. The addon uses no other bit for this stack |
 | `extentMinY` | `i32` | Lowest stack Y with terrain in any layer (inclusive): the lowest layer's `StackLayer.getStackMinY` |
 | `extentMaxY` | `i32` | Highest stack Y with terrain in any layer (inclusive): the highest layer's `StackLayer.getStackMaxY` |
-| `windowBase` | `i32` | Lowest stack Y of the 4095-block window (`addon.window_base`). Only read with `STACK_WINDOW`; 0 otherwise |
+| `windowBase` | `i32` | Lowest stack Y of the window (`addon.window_base`). Only read with `STACK_WINDOW`; 0 otherwise |
 | `nearLods` | `f32` | Overdraw prevention value for DH while the player is in this stack, 0.05 to 1.0 (`addon.near_lods`). Only read with `NEAR_LODS`; 0 otherwise |
 | `layers` | `list<record Layer>` | At most 64, ordered from bottom to top |
+| `windowHeight` | `u16` | Appended. Blocks the window covers from `windowBase`: 8191 with `EXTENDED_HEIGHT` (`addon.extended_height`), 4095 otherwise. A record without it means 4095 |
 
 `Layer`:
 
@@ -121,6 +122,30 @@ StackInfo  03  0001                        1 stack
                     "minecraft:terra2"                       "Terra2"         offset 4032
 ```
 
+Both codecs have a unit test that decodes exactly these bytes. Since `windowHeight` was appended, the plugin writes `0FFF` after the layers, and the record length is 94 (`005E`).
+
+### 4.5 Example with extended height
+
+The same stack with `addon.window_base` -64 and `addon.extended_height` true, for a player whose addon offers bits 0 to 4. The stack has no near LODs, so `NEAR_LODS` is off.
+
+```
+Hello      01  0001 0001  0000001F  0005 302E312E30  0005 332E332E34
+
+StackInfo  03  0001                        1 stack
+               0084                        record length 132
+               0004 616C7073               "alps"
+               0000001B                    features NO_OVERWRITE, CULLING, STACK_WINDOW, EXTENDED_HEIGHT
+               FFFFFFC0  000017AF          extent -64 .. 6063
+               FFFFFFC0                    windowBase -64
+               00000000                    nearLods (unused)
+               0002                        2 layers
+               0031 0010 6D696E6563726166743A746572726131   0019 6468732D737461636B3A616C70732D622D36342D6838313931  00000000
+                    "minecraft:terra1"                       "dhs-stack:alps-b-64-h8191"                              offset 0
+               0031 0010 6D696E6563726166743A746572726132   0019 6468732D737461636B3A616C70732D622D36342D6838313931  00000FC0
+                    "minecraft:terra2"                       "dhs-stack:alps-b-64-h8191"                              offset 4032
+               1FFF                        windowHeight 8191
+```
+
 Both codecs have a unit test that encodes and decodes exactly these bytes.
 
 ## 5. Behaviour
@@ -154,7 +179,7 @@ Conversions on the client, for a level in a layer with `offset`:
 
 ### 5.3 Level keys and ordering
 
-With `STACK_WINDOW`, every layer of a stack gets the same level key, so the addon stores the stack once. The key also contains everything that shapes the client's buffers or the meaning of stored data: the window base today, and the Y mapping once `Y_MAPPING` exists. A change to any of them gives a new key, so the client starts a new local database instead of mixing old and new data. The format is the plugin's choice: `<level_key_prefix>dhs-stack:<name>-b<windowBase>`, where `<name>` is the stack name with every character except `a-zA-Z0-9_-` removed, for example `dhs-stack:alps-b0`. A stack whose key is invalid, or equal to a world's or another stack's key, gets no `STACK_WINDOW`; the plugin logs why. The server answers requests for a stack key only from the player it was announced to, for the layer their DH is in.
+With `STACK_WINDOW`, every layer of a stack gets the same level key, so the addon stores the stack once. The key also contains everything that shapes the client's buffers or the meaning of stored data: the window base, and the window height if it isn't 4095. A change to any of them gives a new key, so the client starts a new local database instead of mixing old and new data. The format is the plugin's choice: `<level_key_prefix>dhs-stack:<name>-b<windowBase>`, followed by `-h<windowHeight>` for extended height, where `<name>` is the stack name with every character except `a-zA-Z0-9_-` removed, for example `dhs-stack:alps-b0` or `dhs-stack:alps-b-64-h8191`. A stack whose key is invalid, or equal to a world's or another stack's key, gets no `STACK_WINDOW`; the plugin logs why. The server answers requests for a stack key only from the player it was announced to, for the layer their DH is in.
 
 **Ordering.** When the level key the server announces for the player's current world changes, the server sends `StackInfo` first and the `LevelInitMessage` on DH's channel after it, from the same thread. Both channels share the player's connection, so the client receives them in that order. This covers a late `Hello`: DH asks for its level before `Hello` arrives and gets the world's own key. After `Hello` the server sends `StackInfo` with the stack key, then a new `LevelInitMessage`, and DH switches to the stack level. Until then the old level's key does not match, so 5.2 applies nothing to it.
 
@@ -174,7 +199,7 @@ Bits in `Hello.features`, `Welcome.features` and `Stack.features`. Unknown bits 
 | 1 | `0x02` | `CULLING` | Culling override with the stack extent, joined with DH's own box (main pass only, not the shader shadow pass) | Nothing beyond the extent in `Stack` |
 | 2 | `0x04` | `NEAR_LODS` | Overdraw prevention set to `nearLods` through the DH API while in the stack, cleared on leaving. A value outside 0.05–1.0 is ignored | Enabled only in stacks with `addon.near_lods` set; sends its value in `nearLods` |
 | 3 | `0x08` | `STACK_WINDOW` | `getMinHeight` (and later `getMaxHeight`) override with the window | Stack level key, stack LODs, pushes to every layer. Enabled only together with `NO_OVERWRITE`, so the client never stores LODs it built from one world's chunks in the stack's level |
-| 4 | `0x10` | `Y_MAPPING` | Reserved. Fields will be appended to `Stack` when it is designed | – |
+| 4 | `0x10` | `EXTENDED_HEIGHT` | Data point layout of section 8, and a window of `windowHeight` blocks | Enabled only in stacks with `addon.extended_height` and only together with `STACK_WINDOW`. In such a stack a client without this bit gets no `STACK_WINDOW` either, since the stack's LODs use heights it can't read; it sees per-world LODs. Sends 8191 in `windowHeight` |
 | 5–31 | | | Reserved | |
 
 The addon offers a bit only if every hook the feature needs passed the self-check (`compat/SelfCheck`), so a DH update that breaks a mixin turns that one feature off on both sides. The plugin enables a bit for a stack only if the stack's config allows it: `addon.near_lods` for `NEAR_LODS`, `addon.enabled` for all.
@@ -188,3 +213,40 @@ The current version is **1**.
 - **No version change** for additions that old readers can skip: a new message type, a new feature bit, or a new field appended at the end of a message or a record. Readers ignore bytes after the last field they know: the rest of a message, or the rest of a record up to its length.
 - **A new version** for anything else: a removed, reordered or retyped field, or changed meaning. The plugin then speaks the old and the new version side by side for at least one addon release, like it does for DH protocols 16 and 17.
 - An appended field always has a default that means "as before" when it is missing.
+
+## 8. Data point layout with `EXTENDED_HEIGHT`
+
+DH 3.3.4 packs heights into 12 bits, so it can't hold more than 4095. With `EXTENDED_HEIGHT`, both sides use 13 bits, taking the extra bits from fields that have room to spare. Values below 4096 and IDs below 2^29 give exactly DH's bits, so per-world LODs and DH's own data stay valid both ways.
+
+Full data point (`u64`, what DH stores and the plugin sends):
+
+| Bits | DH 3.3.4 | With `EXTENDED_HEIGHT` |
+|---|---|---|
+| 0–28 | ID bits 0–28 | ID (29 bits) |
+| 29 | ID bit 29 | height bit 12 |
+| 30 | ID bit 30 | bottom Y bit 12 |
+| 31 | ID bit 31 | 0 |
+| 32–43 | height | height bits 0–11 |
+| 44–55 | bottom Y | bottom Y bits 0–11 |
+| 56–59 | sky light | sky light |
+| 60–63 | block light | block light |
+
+Render data point (only in the client's memory, never sent):
+
+| Bits | DH 3.3.4 | With `EXTENDED_HEIGHT` |
+|---|---|---|
+| 0–3 | sky light | sky light |
+| 4–7 | block light | block light |
+| 8–19 | min Y | min Y bits 0–11 |
+| 20–31 | max Y | max Y bits 0–11 |
+| 32 | blue bit 0 | min Y bit 12 |
+| 33–39 | blue bits 1–7 | blue bits 1–7 |
+| 40–47 | green | green |
+| 48 | red bit 0 | max Y bit 12 |
+| 49–55 | red bits 1–7 | red bits 1–7 |
+| 56–59 | alpha (4 bits) | alpha (4 bits) |
+| 60–63 | Iris material | Iris material |
+
+Red and blue are read with their lowest bit, as DH's own code does, so a colour can be off by 1/255; nobody can see that. Alpha keeps all of DH's 16 levels.
+
+The plugin's `DataPointTest` and the addon's `ExtendedHeightTest` check the same bit patterns, for example ID 5, height 4106, bottom Y 4116: `5 | 1<<29 | 1<<30 | 10<<32 | 20<<44`.

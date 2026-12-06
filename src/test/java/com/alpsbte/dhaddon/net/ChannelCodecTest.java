@@ -32,7 +32,7 @@ class ChannelCodecTest {
 	static final ChannelMessage.StackInfo STACK_INFO = new ChannelMessage.StackInfo(List.of(
 			new ChannelMessage.Stack("alps", 7, -64, 6063, 0, 0.25f, List.of(
 					new ChannelMessage.Layer("minecraft:terra1", "Terra1", 0),
-					new ChannelMessage.Layer("minecraft:terra2", "Terra2", 4032)))));
+					new ChannelMessage.Layer("minecraft:terra2", "Terra2", 4032)), ChannelProtocol.WINDOW_HEIGHT)));
 
 	static byte[] bytes(String hex) {
 		return HexFormat.of().parseHex(hex.toLowerCase());
@@ -43,6 +43,22 @@ class ChannelCodecTest {
 		assertArrayEquals(bytes(HELLO_HEX), ChannelCodec.encodeHello(new ChannelMessage.Hello(1, 1, 7, "0.1.0", "3.3.4")));
 	}
 
+	/** Protocol 4.5: stack window with extended height, window base -64. */
+	static final String EXTENDED_STACK_INFO_HEX = "03000100840004616C70730000001BFFFFFFC0000017AFFFFFFFC0000000000002003100106D696E6563726166743A74657272613100196468732D737461636B3A616C70732D622D36342D683831393100000000003100106D696E6563726166743A74657272613200196468732D737461636B3A616C70732D622D36342D683831393100000FC01FFF";
+
+	@Test
+	void decodesExtendedDocumentExample() throws Exception {
+		assertArrayEquals(bytes("01" + "0001" + "0001" + "0000001F" + "0005302E312E30" + "0005332E332E34"),
+				ChannelCodec.encodeHello(new ChannelMessage.Hello(1, 1, 0x1F, "0.1.0", "3.3.4")));
+		ChannelMessage.StackInfo expected = new ChannelMessage.StackInfo(List.of(
+				new ChannelMessage.Stack("alps", 0x1B, -64, 6063, -64, 0, List.of(
+						new ChannelMessage.Layer("minecraft:terra1", "dhs-stack:alps-b-64-h8191", 0),
+						new ChannelMessage.Layer("minecraft:terra2", "dhs-stack:alps-b-64-h8191", 4032)), 8191)));
+		ChannelMessage.StackInfo decoded = (ChannelMessage.StackInfo) ChannelCodec.decode(bytes(EXTENDED_STACK_INFO_HEX));
+		assertEquals(expected, decoded);
+		assertEquals(8191, decoded.stacks().getFirst().usableWindowHeight());
+	}
+
 	@Test
 	void decodesDocumentExample() throws Exception {
 		assertEquals(WELCOME, ChannelCodec.decode(bytes(WELCOME_HEX)));
@@ -51,10 +67,10 @@ class ChannelCodecTest {
 
 	@Test
 	void skipsFieldsAppendedByANewerServer() throws Exception {
-		// Each layer record grows by 4 bytes (0x1E -> 0x22), the stack record by 4 + 4 + 4
-		// (0x5C -> 0x68), and the message gets trailing bytes.
-		String newer = "03" + "0001" + "0068" + STACK_FIELDS + "0002"
-				+ "0022" + LAYER1 + "DEADBEEF" + "0022" + LAYER2 + "DEADBEEF" + "12345678" + "CAFE";
+		// Each layer record grows by 4 bytes (0x1E -> 0x22), the stack record by 4 + 4, the
+		// windowHeight 0FFF and 4 more (0x5C -> 0x6A), and the message gets trailing bytes.
+		String newer = "03" + "0001" + "006A" + STACK_FIELDS + "0002"
+				+ "0022" + LAYER1 + "DEADBEEF" + "0022" + LAYER2 + "DEADBEEF" + "0FFF" + "12345678" + "CAFE";
 		assertEquals(STACK_INFO, ChannelCodec.decode(bytes(newer)));
 		assertEquals(WELCOME, ChannelCodec.decode(bytes(WELCOME_HEX + "00000001")));
 	}

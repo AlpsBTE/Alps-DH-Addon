@@ -31,7 +31,10 @@ public final class ChannelProtocol {
 	public static final int MAX_STACKS = 64;
 	public static final int MAX_LAYERS = 64;
 
-	/** Blocks the stack window covers from {@code windowBase}: what DH can store per column (protocol 4.3). */
+	/**
+	 * Blocks the stack window covers from {@code windowBase} without {@code EXTENDED_HEIGHT}, and the
+	 * {@code windowHeight} of a record that doesn't have the field (protocol 4.3).
+	 */
 	public static final int WINDOW_HEIGHT = 4095;
 
 	private ChannelProtocol() {}
@@ -47,7 +50,7 @@ public final class ChannelProtocol {
 		CULLING(1, "culling"),
 		NEAR_LODS(2, "near LODs"),
 		STACK_WINDOW(3, "stack window"),
-		Y_MAPPING(4, "Y mapping");
+		EXTENDED_HEIGHT(4, "extended height");
 
 		private final int mask;
 		private final String displayName;

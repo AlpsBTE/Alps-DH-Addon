@@ -1,6 +1,7 @@
 package com.alpsbte.dhaddon.session;
 
 import com.alpsbte.dhaddon.net.ChannelMessage;
+import com.alpsbte.dhaddon.net.ChannelProtocol;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -16,7 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class StackSessionTest {
 
 	static final ChannelMessage.Stack OTHER = new ChannelMessage.Stack("other", 0, 0, 100, 0, 0,
-			List.of(new ChannelMessage.Layer("minecraft:moon", "moon", 0)));
+			List.of(new ChannelMessage.Layer("minecraft:moon", "moon", 0)), ChannelProtocol.WINDOW_HEIGHT);
 
 	static final ChannelMessage.StackInfo INFO = new ChannelMessage.StackInfo(List.of(OTHER, ALPS));
 

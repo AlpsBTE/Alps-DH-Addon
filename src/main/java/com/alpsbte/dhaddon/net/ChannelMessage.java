@@ -1,5 +1,7 @@
 package com.alpsbte.dhaddon.net;
 
+import com.alpsbte.dhaddon.feature.ExtendedHeight;
+
 import java.util.List;
 
 /** Messages on the addon channel (protocol section 4). Encoded and decoded by {@link ChannelCodec}. */
@@ -33,11 +35,20 @@ public sealed interface ChannelMessage {
 	 * @param windowBase only meaningful with {@link ChannelProtocol.Feature#STACK_WINDOW}
 	 * @param nearLods only meaningful with {@link ChannelProtocol.Feature#NEAR_LODS}
 	 * @param layers bottom to top
+	 * @param windowHeight as the server sent it; use {@link #usableWindowHeight()}
 	 */
 	record Stack(String name, int features, int extentMinY, int extentMaxY, int windowBase, float nearLods,
-			List<Layer> layers) {
+			List<Layer> layers, int windowHeight) {
 		public Stack {
 			layers = List.copyOf(layers);
+		}
+
+		/**
+		 * Blocks the window covers from {@code windowBase}: the server's {@code windowHeight}, at most
+		 * {@value ExtendedHeight#MAX_Y}, with {@code EXTENDED_HEIGHT}; {@value ChannelProtocol#WINDOW_HEIGHT} without.
+		 */
+		public int usableWindowHeight() {
+			return has(ChannelProtocol.Feature.EXTENDED_HEIGHT) ? Math.clamp(this.windowHeight, 1, ExtendedHeight.MAX_Y) : ChannelProtocol.WINDOW_HEIGHT;
 		}
 
 		public boolean has(ChannelProtocol.Feature feature) {

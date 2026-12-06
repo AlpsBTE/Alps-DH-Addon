@@ -1,6 +1,7 @@
 package com.alpsbte.dhaddon;
 
 import com.alpsbte.dhaddon.net.ChannelMessage;
+import com.alpsbte.dhaddon.net.ChannelProtocol;
 
 import java.util.List;
 
@@ -21,6 +22,6 @@ public final class Fixtures {
 	}
 
 	public static ChannelMessage.Stack alps(int features, int extentMinY, int extentMaxY, int windowBase, float nearLods) {
-		return new ChannelMessage.Stack("alps", features, extentMinY, extentMaxY, windowBase, nearLods, List.of(TERRA1, TERRA2));
+		return new ChannelMessage.Stack("alps", features, extentMinY, extentMaxY, windowBase, nearLods, List.of(TERRA1, TERRA2), ChannelProtocol.WINDOW_HEIGHT);
 	}
 }

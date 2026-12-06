@@ -124,9 +124,15 @@ public final class AddonCommand {
 				label += " " + stack.nearLods();
 				yield applied == null ? "Not applied: invalid value or DH refused it" : "Overdraw prevention " + applied;
 			}
+			case EXTENDED_HEIGHT -> "Window stack Y " + window(stack);
 			default -> "Stack Y " + stack.windowBase() + " = level Y " + active.windowBaseInLevel();
 		};
 		return hover(mark(true).append(text(" " + label, ChatFormatting.WHITE)), detail);
+	}
+
+	/** The window in stack Y, both ends inclusive, and its height. */
+	private static String window(ChannelMessage.Stack stack) {
+		return stack.windowBase() + ".." + ((long) stack.windowBase() + stack.usableWindowHeight() - 1) + " (" + stack.usableWindowHeight() + " blocks)";
 	}
 
 	private static MutableComponent hooks(List<SelfCheck.Result> results) {
@@ -158,7 +164,7 @@ public final class AddonCommand {
 		for (ChannelMessage.Stack stack : info.stacks()) {
 			StringBuilder details = new StringBuilder("extent Y " + stack.extentMinY() + ".." + stack.extentMaxY());
 			if (stack.has(Feature.STACK_WINDOW)) {
-				details.append(" · window base ").append(stack.windowBase());
+				details.append(" · window ").append(window(stack));
 			}
 			if (stack.has(Feature.NEAR_LODS)) {
 				details.append(" · near LODs ").append(stack.nearLods());

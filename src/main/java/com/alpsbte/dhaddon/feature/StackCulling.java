@@ -123,14 +123,14 @@ public final class StackCulling implements IDhApiCullingFrustum {
 	}
 
 	/**
-	 * The stack window in the level's own Y, {@code windowBase} up {@value ChannelProtocol#WINDOW_HEIGHT}
-	 * blocks, clipped to the stack extent if the server sent a usable one that overlaps the window.
+	 * The stack window in the level's own Y, {@code windowBase} up
+	 * {@link ChannelMessage.Stack#usableWindowHeight()} blocks, clipped to the stack extent if the server sent a usable one that overlaps the window.
 	 * An extent entirely outside the window leaves nothing to draw; the whole window is used then, so
 	 * the box is still the window, not DH's single-world box.
 	 */
 	public static YRange windowInLevel(ChannelMessage.Stack stack, ChannelMessage.Layer layer) {
 		int windowMin = layer.toLevelY(stack.windowBase());
-		int windowMax = layer.toLevelY((long) stack.windowBase() + ChannelProtocol.WINDOW_HEIGHT);
+		int windowMax = layer.toLevelY((long) stack.windowBase() + stack.usableWindowHeight());
 		if (stack.extentMinY() <= stack.extentMaxY()) {
 			int min = Math.max(windowMin, layer.toLevelY(stack.extentMinY()));
 			int max = Math.min(windowMax, layer.toLevelY((long) stack.extentMaxY() + 1));

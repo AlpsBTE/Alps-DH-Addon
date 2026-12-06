@@ -23,7 +23,7 @@ Client-only Fabric addon for [Distant Horizons](https://modrinth.com/mod/distant
 ![View from the Säntis summit (2,502 m) in the Terra-2 world, looking down on the Terra-1 world, rendered as one continuous landscape](docs/images/comparison-dh-addon.png)
 
 > [!IMPORTANT]
-> The addon needs the [Alps fork of the DHSupport server plugin](https://github.com/AlpsBTE/Alps-Distant-Horizons), which sends the stack information over its own channel. It does nothing in singleplayer or on servers with the standard DHSupport plugin, so it is safe to keep installed everywhere.
+> The addon needs the [Alps fork of the DHSupport server plugin](https://github.com/AlpsBTE/Alps-Distant-Horizons), which sends the stack information over its own channel. In singleplayer and on other servers DH works as usual, so the addon can stay installed everywhere.
 
 ## How it works
 
@@ -35,8 +35,11 @@ The server decides everything. The addon announces what this client can do, the 
 | culling | DH's culling box spans the whole stack, so peaks from other layers don't vanish when only their top is in view |
 | near LODs | Lets the neighbouring layer's LODs render close to the camera, through DH's overdraw prevention (API override, never written to the player's config) |
 | stack window | Lines every layer's LODs up in one shared Y window, so the layer below is visible from the layer above |
+| extended height | The window holds 8191 blocks instead of 4095, so summits above 4095 blocks over the window base are not cut off. The server turns it on per stack (`addon.extended_height`) |
 
 Each feature is only offered to the server if its DH hook passed the startup check. A DH update that breaks a hook switches off that one feature instead of crashing the game.
+
+Extended height gives LOD heights a 13th bit, stored in otherwise unused bits of DH's data point ([protocol section 8](docs/addon-channel-protocol.md#8-data-point-layout-with-extended_height)). Everything below 4096 blocks keeps exactly DH's layout, so existing local LODs stay valid. To use DH's own layout instead, start the game with `-Dalpsdhaddon.extendedHeight=false`; extended-height stacks then show per-world LODs.
 
 ## Requirements
 
@@ -67,7 +70,8 @@ Put the addon's jar into your `mods` folder next to Distant Horizons 3.3.4, then
 
 ```
 ./gradlew build       # jar in build/libs/, runs the unit tests
-./gradlew test        # codec against the protocol example bytes, session, culling box, near LODs, feature check
+./gradlew test        # codec against the protocol example bytes, session, culling box, near LODs, feature check,
+					  # data point layouts against DH's own, audit of the DH jar for code that packs data points itself
 ./gradlew runClient   # dev client with DH 3.3.4, game dir in run/
 ```
 
@@ -83,7 +87,7 @@ src/main/java/com/alpsbte/dhaddon/
   command/           /dhaddon and its chat formatting
   net/               wire format: protocol constants, messages, codec, Fabric payload
   compat/            mixin config plugin, startup check of every mixin target, feature bits
-  mixin/             no-overwrite and window base mixins
+  mixin/             no-overwrite, window base and data point layout (extended height) mixins
 ```
 
 ### Protocol

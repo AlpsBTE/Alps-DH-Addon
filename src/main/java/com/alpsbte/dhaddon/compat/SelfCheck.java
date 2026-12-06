@@ -1,5 +1,6 @@
 package com.alpsbte.dhaddon.compat;
 
+import com.alpsbte.dhaddon.feature.ExtendedHeight;
 import com.alpsbte.dhaddon.net.ChannelProtocol.Feature;
 
 import java.lang.reflect.Method;
@@ -33,6 +34,9 @@ public final class SelfCheck {
 	}
 
 	private static final String DH_CORE = "com.seibel.distanthorizons.core.";
+	private static final String FULL = DH_CORE + "util.FullDataPointUtil";
+	private static final String RENDER = DH_CORE + "util.RenderDataPointUtil";
+	private static final String REDUCING = DH_CORE + "util.RenderDataPointReducingList";
 
 	private static final List<Hook> HOOKS = List.of(
 			new Hook(Feature.NO_OVERWRITE, "DhClientLevelMixin",
@@ -40,7 +44,12 @@ public final class SelfCheck {
 					List.of(DH_CORE + "pos.DhChunkPos")),
 			new Hook(Feature.STACK_WINDOW, "ClientLevelWrapperMixin",
 					"com.seibel.distanthorizons.common.wrappers.world.ClientLevelWrapper", "getMinHeight",
-					List.of()));
+					List.of()),
+			// One hook per data point layout mixin (protocol section 8). AddonMixinPlugin applies the three all or none,
+			// after checking every method they overwrite or shadow against DH, so one method each shows whether they are in.
+			extended("FullDataPointUtilMixin", FULL, "getHeight", "long"),
+			extended("RenderDataPointUtilMixin", RENDER, "getYMax", "long"),
+			extended("RenderDataPointReducingListMixin", REDUCING, "setMinY", "int", "int"));
 
 	private static volatile List<Result> lastResults = List.of();
 
@@ -48,12 +57,20 @@ public final class SelfCheck {
 
 	public static List<Result> run() {
 		ClassLoader loader = SelfCheck.class.getClassLoader();
-		lastResults = HOOKS.stream().map(hook -> check(hook, loader)).toList();
+		// Turned off, the extended height mixins are skipped on purpose; FeatureCheck reports why.
+		lastResults = HOOKS.stream()
+				.filter(hook -> hook.feature() != Feature.EXTENDED_HEIGHT || ExtendedHeight.ENABLED)
+				.map(hook -> check(hook, loader))
+				.toList();
 		return lastResults;
 	}
 
 	public static List<Result> lastResults() {
 		return lastResults;
+	}
+
+	private static Hook extended(String mixin, String targetClass, String method, String... params) {
+		return new Hook(Feature.EXTENDED_HEIGHT, mixin, targetClass, method, List.of(params));
 	}
 
 	private static Result check(Hook hook, ClassLoader loader) {

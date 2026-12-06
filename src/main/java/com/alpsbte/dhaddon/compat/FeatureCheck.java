@@ -1,5 +1,6 @@
 package com.alpsbte.dhaddon.compat;
 
+import com.alpsbte.dhaddon.feature.ExtendedHeight;
 import com.alpsbte.dhaddon.net.ChannelProtocol.Feature;
 
 import java.util.List;
@@ -8,12 +9,14 @@ import java.util.List;
  * Turns the startup self-check into the feature bits offered in {@code Hello} (protocol section
  * 6). A feature is offered only if this build implements it and everything it needs works, so a DH
  * update that breaks one mixin switches off that one feature on both sides. The server enables
- * {@code STACK_WINDOW} only together with {@code NO_OVERWRITE} (protocol section 6).
+ * {@code STACK_WINDOW} only together with {@code NO_OVERWRITE}, and {@code EXTENDED_HEIGHT} only together
+ * with {@code STACK_WINDOW} (protocol section 6), so {@code EXTENDED_HEIGHT} needs the window's hook too.
  */
 public final class FeatureCheck {
 
-	/** Features this addon build implements, in protocol order. {@code Y_MAPPING} is reserved and not implemented yet. */
-	public static final List<Feature> IMPLEMENTED = List.of(Feature.NO_OVERWRITE, Feature.CULLING, Feature.NEAR_LODS, Feature.STACK_WINDOW);
+	/** Features this addon build implements, in protocol order. */
+	public static final List<Feature> IMPLEMENTED = List.of(Feature.NO_OVERWRITE, Feature.CULLING, Feature.NEAR_LODS, Feature.STACK_WINDOW,
+			Feature.EXTENDED_HEIGHT);
 
 	private FeatureCheck() {}
 
@@ -39,7 +42,16 @@ public final class FeatureCheck {
 			case CULLING -> cullingBound ? null : "The culling override is not bound (DH not ready, or binding failed; see the log).";
 			case NEAR_LODS -> configApiReady ? null : "DH's config API is not ready.";
 			case NO_OVERWRITE, STACK_WINDOW -> hookProblem(feature, results);
-			case Y_MAPPING -> "Not implemented yet.";
+			case EXTENDED_HEIGHT -> {
+				if (!ExtendedHeight.ENABLED) {
+					yield "Turned off with -Dalpsdhaddon.extendedHeight=false.";
+				}
+				String problem = hookProblem(feature, results);
+				if (problem == null && hookProblem(Feature.STACK_WINDOW, results) != null) {
+					problem = "Needs the stack window, whose hook failed.";
+				}
+				yield problem;
+			}
 		};
 	}
 

@@ -90,7 +90,9 @@ public final class ChannelCodec {
 				layers.add(new ChannelMessage.Layer(string(layer, ChannelProtocol.MAX_DIMENSION_BYTES),
 						string(layer, ChannelProtocol.MAX_LEVEL_KEY_BYTES), layer.getInt()));
 			}
-			stacks.add(new ChannelMessage.Stack(name, features, extentMinY, extentMaxY, windowBase, nearLods, layers));
+			// Appended in protocol 4.3: a record from an older plugin ends before it.
+			int windowHeight = stack.remaining() >= 2 ? u16(stack) : ChannelProtocol.WINDOW_HEIGHT;
+			stacks.add(new ChannelMessage.Stack(name, features, extentMinY, extentMaxY, windowBase, nearLods, layers, windowHeight));
 		}
 		return new ChannelMessage.StackInfo(stacks);
 	}
