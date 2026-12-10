@@ -37,6 +37,9 @@ public final class ChannelProtocol {
 	 */
 	public static final int WINDOW_HEIGHT = 4095;
 
+	/** The highest {@code windowHeight} with {@code EXTENDED_HEIGHT}: 13-bit Y (protocol section 8). */
+	public static final int EXTENDED_WINDOW_HEIGHT = 8191;
+
 	private ChannelProtocol() {}
 
 	/** Is {@code protocol} one this addon offers? {@link #NO_PROTOCOL} is not. */

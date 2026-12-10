@@ -216,11 +216,11 @@ The current version is **1**.
 
 ## 8. Data point layout with `EXTENDED_HEIGHT`
 
-DH 3.3.4 packs heights into 12 bits, so it can't hold more than 4095. With `EXTENDED_HEIGHT`, both sides use 13 bits, taking the extra bits from fields that have room to spare. Values below 4096 and IDs below 2^29 give exactly DH's bits, so per-world LODs and DH's own data stay valid both ways.
+DH (3.3.4 and 3.4.0) packs heights into 12 bits, so it can't hold more than 4095. With `EXTENDED_HEIGHT`, both sides use 13 bits, taking the extra bits from fields that have room to spare. Values below 4096 and IDs below 2^29 give exactly DH's bits, so per-world LODs and DH's own data stay valid both ways.
 
 Full data point (`u64`, what DH stores and the plugin sends):
 
-| Bits | DH 3.3.4 | With `EXTENDED_HEIGHT` |
+| Bits | DH | With `EXTENDED_HEIGHT` |
 |---|---|---|
 | 0–28 | ID bits 0–28 | ID (29 bits) |
 | 29 | ID bit 29 | height bit 12 |
@@ -233,7 +233,7 @@ Full data point (`u64`, what DH stores and the plugin sends):
 
 Render data point (only in the client's memory, never sent):
 
-| Bits | DH 3.3.4 | With `EXTENDED_HEIGHT` |
+| Bits | DH | With `EXTENDED_HEIGHT` |
 |---|---|---|
 | 0–3 | sky light | sky light |
 | 4–7 | block light | block light |

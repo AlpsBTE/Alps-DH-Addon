@@ -32,6 +32,6 @@
 		"fabric-api-base": "*",
 		"fabric-command-api-v2": "*",
 		"fabric-networking-api-v1": "*",
-		"distanthorizons": ">=3.3.4 <3.3.5"
+		"distanthorizons": ">=3.4.0 <3.4.1"
 	}
 }

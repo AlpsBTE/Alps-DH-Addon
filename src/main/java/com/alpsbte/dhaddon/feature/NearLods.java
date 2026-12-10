@@ -12,7 +12,7 @@ import java.util.Objects;
  * Near LODs (protocol feature {@code NEAR_LODS}). API only, no mixin.
  *
  * <p>DH does not draw LODs closer than a clip distance derived from the vanilla render distance and
- * {@code overdrawPrevention} ({@code DH: util/RenderUtil.java:132-246}). The default -1 means up to
+ * {@code overdrawPrevention} ({@code DH: RenderUtil.getNearClipPlaneInBlocks()}). The default -1 means up to
  * 90 % of the render distance. A low value lets the neighbouring layer's LODs render a few blocks
  * from the camera. DH clamps manual values to 0.05..1.0.
  *
@@ -21,12 +21,12 @@ import java.util.Objects;
  * or the server. {@link #refresh()} recomputes this after every session change.
  *
  * <p>The override is an API value: it is not written to the player's config file and is gone after
- * a clear or a restart. In 3.3.4 the entry accepts API overrides ({@code ConfigEntry.Builder}
+ * a clear or a restart. In 3.4.0 the entry accepts API overrides ({@code ConfigEntry.Builder}
  * defaults {@code allowApiOverride} to true).
  */
 public final class NearLods {
 
-	/** DH's range for manual values ({@code DH: util/RenderUtil.java:162-167}). */
+	/** DH's range for manual values ({@code DH: RenderUtil.getNearClipPlaneInBlocks()}). */
 	private static final float MIN = 0.05f;
 	private static final float MAX = 1.0f;
 

@@ -22,6 +22,10 @@ public final class Fixtures {
 	}
 
 	public static ChannelMessage.Stack alps(int features, int extentMinY, int extentMaxY, int windowBase, float nearLods) {
-		return new ChannelMessage.Stack("alps", features, extentMinY, extentMaxY, windowBase, nearLods, List.of(TERRA1, TERRA2), ChannelProtocol.WINDOW_HEIGHT);
+		return alps(features, extentMinY, extentMaxY, windowBase, nearLods, ChannelProtocol.WINDOW_HEIGHT);
+	}
+
+	public static ChannelMessage.Stack alps(int features, int extentMinY, int extentMaxY, int windowBase, float nearLods, int windowHeight) {
+		return new ChannelMessage.Stack("alps", features, extentMinY, extentMaxY, windowBase, nearLods, List.of(TERRA1, TERRA2), windowHeight);
 	}
 }

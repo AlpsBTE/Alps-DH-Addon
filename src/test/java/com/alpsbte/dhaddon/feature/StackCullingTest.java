@@ -54,12 +54,12 @@ class StackCullingTest {
 	void extendedHeightReachesTheSummit() {
 		int extended = WINDOW | ChannelProtocol.Feature.EXTENDED_HEIGHT.mask();
 		// Window base -64, 8191 blocks: stack Y -64..8126, clipped to the extent's top 6063.
-		ChannelMessage.Stack stack = new ChannelMessage.Stack("alps", extended, -64, 6063, -64, 0, List.of(TERRA1, TERRA2), 8191);
+		ChannelMessage.Stack stack = alps(extended, -64, 6063, -64, 0, 8191);
 		assertEquals(range(-64, 6064), StackCulling.windowInLevel(stack, TERRA1));
 		assertEquals(range(-4096, 2032), StackCulling.windowInLevel(stack, TERRA2));
 
 		// The same height without EXTENDED_HEIGHT is ignored: 4095 blocks.
-		ChannelMessage.Stack notExtended = new ChannelMessage.Stack("alps", WINDOW, -64, 6063, -64, 0, List.of(TERRA1, TERRA2), 8191);
+		ChannelMessage.Stack notExtended = alps(WINDOW, -64, 6063, -64, 0, 8191);
 		assertEquals(range(-64, 4031), StackCulling.windowInLevel(notExtended, TERRA1));
 	}
 

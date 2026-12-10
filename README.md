@@ -48,13 +48,13 @@ Extended height gives LOD heights a 13th bit, stored in otherwise unused bits of
 | Minecraft | 26.3 |
 | Fabric Loader | 0.19.5 or newer |
 | Fabric API | `fabric-command-api-v2` and `fabric-networking-api-v1` (both included in DH's jar) |
-| Distant Horizons | 3.3.4 |
+| Distant Horizons | 3.4.0 |
 | Java | 25 |
-| Server | [Alps-Distant-Horizons](https://github.com/AlpsBTE/Alps-Distant-Horizons) (DHSupport with the `dhsupport:addon` channel) |
+| Server | [Alps-Distant-Horizons](https://github.com/AlpsBTE/Alps-Distant-Horizons) 0.15.0-alps.5 or newer (DHSupport with the `dhsupport:addon` channel; older versions do not speak DH 3.4.0's protocol 17) |
 
 ## Installation
 
-Put the addon's jar into your `mods` folder next to Distant Horizons 3.3.4, then join a server that runs the plugin. `/dhaddon` shows whether the server supports the addon.
+Put the addon's jar into your `mods` folder next to Distant Horizons 3.4.0, then join a server that runs the plugin. `/dhaddon` shows whether the server supports the addon.
 
 ## Commands
 
@@ -72,7 +72,7 @@ Put the addon's jar into your `mods` folder next to Distant Horizons 3.3.4, then
 ./gradlew build       # jar in build/libs/, runs the unit tests
 ./gradlew test        # codec against the protocol example bytes, session, culling box, near LODs, feature check,
 					  # data point layouts against DH's own, audit of the DH jar for code that packs data points itself
-./gradlew runClient   # dev client with DH 3.3.4, game dir in run/
+./gradlew runClient   # dev client with DH 3.4.0, game dir in run/
 ```
 
 Gradle picks a Java 25 toolchain by itself (`gradle/gradle-daemon-jvm.properties`), even if `JAVA_HOME` points to an older JDK.

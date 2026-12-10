@@ -1,7 +1,5 @@
 package com.alpsbte.dhaddon.net;
 
-import com.alpsbte.dhaddon.feature.ExtendedHeight;
-
 import java.util.List;
 
 /** Messages on the addon channel (protocol section 4). Encoded and decoded by {@link ChannelCodec}. */
@@ -45,10 +43,10 @@ public sealed interface ChannelMessage {
 
 		/**
 		 * Blocks the window covers from {@code windowBase}: the server's {@code windowHeight}, at most
-		 * {@value ExtendedHeight#MAX_Y}, with {@code EXTENDED_HEIGHT}; {@value ChannelProtocol#WINDOW_HEIGHT} without.
+		 * {@value ChannelProtocol#EXTENDED_WINDOW_HEIGHT}, with {@code EXTENDED_HEIGHT}; {@value ChannelProtocol#WINDOW_HEIGHT} without.
 		 */
 		public int usableWindowHeight() {
-			return has(ChannelProtocol.Feature.EXTENDED_HEIGHT) ? Math.clamp(this.windowHeight, 1, ExtendedHeight.MAX_Y) : ChannelProtocol.WINDOW_HEIGHT;
+			return has(ChannelProtocol.Feature.EXTENDED_HEIGHT) ? Math.clamp(this.windowHeight, 1, ChannelProtocol.EXTENDED_WINDOW_HEIGHT) : ChannelProtocol.WINDOW_HEIGHT;
 		}
 
 		public boolean has(ChannelProtocol.Feature feature) {

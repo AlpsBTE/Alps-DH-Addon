@@ -117,16 +117,16 @@ class ExtendedHeightTest {
 	void renderSettersTouchOnlyTheirField() {
 		long dp = ExtendedHeight.createRender(255, 10, 20, 30, 6000, 4200, 15, 2, 5);
 		long changed = ExtendedHeight.setRenderColour(ExtendedHeight.setRenderColour(
-				ExtendedHeight.setRenderMaxY(ExtendedHeight.setRenderMinY(dp, 100), 8191), 48, 0xFF), 32, 0x00);
+				ExtendedHeight.setRenderMaxY(ExtendedHeight.setRenderMinY(dp, 100), 8191), ExtendedHeight.RENDER_MAX_Y_HIGH_BIT, 0xFF), ExtendedHeight.RENDER_MIN_Y_HIGH_BIT, 0x00);
 		assertEquals(100, ExtendedHeight.renderMinY(changed));
 		assertEquals(8191, ExtendedHeight.renderMaxY(changed));
 		assertEquals(0xFF, RenderDataPointUtil.getRed(changed)); // 0xFE from the colour, 1 from max Y bit 12
 		assertEquals(0x00, RenderDataPointUtil.getBlue(changed));
 		assertEquals(dp, ExtendedHeight.setRenderColour(ExtendedHeight.setRenderColour(
-				ExtendedHeight.setRenderMaxY(ExtendedHeight.setRenderMinY(changed, 4200), 6000), 48, 10), 32, 30));
+				ExtendedHeight.setRenderMaxY(ExtendedHeight.setRenderMinY(changed, 4200), 6000), ExtendedHeight.RENDER_MAX_Y_HIGH_BIT, 10), ExtendedHeight.RENDER_MIN_Y_HIGH_BIT, 30));
 		// The colour setters keep the Y bits.
 		long high = ExtendedHeight.createRender(255, 0, 0, 0, 8191, 4096, 0, 0, 0);
-		long recoloured = ExtendedHeight.setRenderColour(ExtendedHeight.setRenderColour(high, 48, 0), 32, 0);
+		long recoloured = ExtendedHeight.setRenderColour(ExtendedHeight.setRenderColour(high, ExtendedHeight.RENDER_MAX_Y_HIGH_BIT, 0), ExtendedHeight.RENDER_MIN_Y_HIGH_BIT, 0);
 		assertEquals(8191, ExtendedHeight.renderMaxY(recoloured));
 		assertEquals(4096, ExtendedHeight.renderMinY(recoloured));
 		// 4096 has no low bits: the 13th bit alone must keep it non-void.

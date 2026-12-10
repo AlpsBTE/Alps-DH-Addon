@@ -1,8 +1,6 @@
 package com.alpsbte.dhaddon.compat;
 
 import com.alpsbte.dhaddon.feature.ExtendedHeight;
-import org.objectweb.asm.Type;
-import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodNode;
 import org.slf4j.LoggerFactory;
@@ -12,11 +10,11 @@ import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 import org.spongepowered.asm.service.IClassBytecodeProvider;
 import org.spongepowered.asm.service.MixinService;
+import org.spongepowered.asm.util.Annotations;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Stream;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -33,12 +31,10 @@ public final class AddonMixinPlugin implements IMixinConfigPlugin {
 	static final Set<String> APPLIED = ConcurrentHashMap.newKeySet();
 
 	/** The DataPoint mixins and their DH targets: together they rewrite DH's data point layout. */
-	private static final Map<String, String> DATA_POINT_TARGETS = Map.of(
+	static final Map<String, String> DATA_POINT_TARGETS = Map.of(
 			"FullDataPointUtilMixin", "com.seibel.distanthorizons.core.util.FullDataPointUtil",
 			"RenderDataPointReducingListMixin", "com.seibel.distanthorizons.core.util.RenderDataPointReducingList",
 			"RenderDataPointUtilMixin", "com.seibel.distanthorizons.core.util.RenderDataPointUtil");
-
-	private static final Set<String> MEMBER_ANNOTATIONS = Set.of(Type.getDescriptor(Overwrite.class), Type.getDescriptor(Shadow.class));
 
 	private String mixinPackage;
 	private Boolean dataPointsMatch;
@@ -99,11 +95,7 @@ public final class AddonMixinPlugin implements IMixinConfigPlugin {
 	}
 
 	private static boolean hasMemberAnnotation(MethodNode method) {
-		return Stream.of(method.visibleAnnotations, method.invisibleAnnotations)
-				.filter(list -> list != null)
-				.flatMap(List::stream)
-				.map((AnnotationNode a) -> a.desc)
-				.anyMatch(MEMBER_ANNOTATIONS::contains);
+		return Annotations.getVisible(method, Overwrite.class) != null || Annotations.getVisible(method, Shadow.class) != null;
 	}
 
 	@Override

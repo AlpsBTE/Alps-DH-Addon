@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.Overwrite;
  * Extended height: 13-bit min and max Y in the render data point, the 13th bits in the lowest bit of
  * blue and red ({@link ExtendedHeight}). The 6-argument {@code createDataPoint} and {@code toString} only
  * go through these; {@code getColor} and the colour getters read those bits as a colour change of 1/255;
- * {@code compareDatapointPriority} has no callers in DH 3.3.4.
+ * {@code compareDatapointPriority} is gone in DH 3.4.0.
  */
 @Mixin(RenderDataPointUtil.class)
 public abstract class RenderDataPointUtilMixin {

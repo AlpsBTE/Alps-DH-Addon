@@ -8,10 +8,12 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
 
+import java.util.function.LongPredicate;
+
 /**
  * Extended height: the methods of this class that take render data points apart with their own masks
  * instead of {@link RenderDataPointUtil} ({@link ExtendedHeight}). {@code setMaxY}, {@code setRed} and
- * {@code setBlue} have no callers in DH 3.3.4 and are overwritten so a later caller can't wrap Y.
+ * {@code setBlue} have no callers in DH 3.4.0 and are overwritten so a later caller can't wrap Y.
  */
 @Mixin(RenderDataPointReducingList.class)
 public abstract class RenderDataPointReducingListMixin {
@@ -48,14 +50,14 @@ public abstract class RenderDataPointReducingListMixin {
 
 	/**
 	 * DH's version, with the bottom Y set through {@link ExtendedHeight}: the highest visible data point,
-	 * stretched down to the lowest visible bottom.
+	 * stretched down to the lowest visible bottom. Points {@code skip} accepts don't count (DH 3.4.0).
 	 *
 	 * @author Alps DH Addon @reason 13-bit Y
 	 */
 	@Overwrite
-	public static long reduceToOne(ColumnRenderView view) {
+	public static long reduceToOne(ColumnRenderView view, LongPredicate skip) {
 		int i = 0;
-		while (i < view.size && !RenderDataPointReducingList.isDataVisible(view.get(i))) {
+		while (i < view.size && !counts(view.get(i), skip)) {
 			i++;
 		}
 		if (i >= view.size) {
@@ -65,7 +67,7 @@ public abstract class RenderDataPointReducingListMixin {
 		long bottom = top;
 		for (; i < view.size; i++) {
 			long dataPoint = view.get(i);
-			if (!RenderDataPointReducingList.isDataVisible(dataPoint)) {
+			if (!counts(dataPoint, skip)) {
 				continue;
 			}
 			if (RenderDataPointUtil.getYMax(dataPoint) > RenderDataPointUtil.getYMax(top)) {
@@ -75,5 +77,9 @@ public abstract class RenderDataPointReducingListMixin {
 			}
 		}
 		return ExtendedHeight.setRenderMinY(top, RenderDataPointUtil.getYMin(bottom));
+	}
+
+	private static boolean counts(long dataPoint, LongPredicate skip) {
+		return RenderDataPointReducingList.isDataVisible(dataPoint) && !skip.test(dataPoint);
 	}
 }

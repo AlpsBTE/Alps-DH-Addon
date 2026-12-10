@@ -1,5 +1,7 @@
 package com.alpsbte.dhaddon.feature;
 
+import com.alpsbte.dhaddon.net.ChannelProtocol;
+
 /**
  * Extended height: DH's two data point layouts with
  * 13-bit Y and height (0 … 8191) instead of 12. The mixins on {@code FullDataPointUtil},
@@ -30,7 +32,7 @@ public final class ExtendedHeight {
 	public static final boolean ENABLED = !"false".equalsIgnoreCase(System.getProperty("alpsdhaddon.extendedHeight"));
 
 	/** Highest storable Y, and the highest exclusive top of a data point. */
-	public static final int MAX_Y = 8191;
+	public static final int MAX_Y = ChannelProtocol.EXTENDED_WINDOW_HEIGHT;
 
 	static final long ID_MASK = 0x1FFFFFFFL;
 
@@ -51,11 +53,11 @@ public final class ExtendedHeight {
 	}
 
 	public static int fullHeight(long dataPoint) {
-		return (int) (dataPoint >>> 32 & 0xFFF | (dataPoint >>> 29 & 1) << 12);
+		return get13(dataPoint, 32, 29);
 	}
 
 	public static int fullBottomY(long dataPoint) {
-		return (int) (dataPoint >>> 44 & 0xFFF | (dataPoint >>> 30 & 1) << 12);
+		return get13(dataPoint, 44, 30);
 	}
 
 	public static long setFullId(long dataPoint, int id) {
@@ -63,11 +65,11 @@ public final class ExtendedHeight {
 	}
 
 	public static long setFullHeight(long dataPoint, int height) {
-		return dataPoint & ~(0xFFFL << 32 | 1L << 29) | (height & 0xFFFL) << 32 | (height >>> 12 & 1L) << 29;
+		return set13(dataPoint, 32, 29, height);
 	}
 
 	public static long setFullBottomY(long dataPoint, int bottomY) {
-		return dataPoint & ~(0xFFFL << 44 | 1L << 30) | (bottomY & 0xFFFL) << 44 | (bottomY >>> 12 & 1L) << 30;
+		return set13(dataPoint, 44, 30, bottomY);
 	}
 
 	/** DH's {@code FullDataPointUtil.validateData} with the wider ranges; null if valid. */
@@ -105,19 +107,19 @@ public final class ExtendedHeight {
 	}
 
 	public static int renderMinY(long dataPoint) {
-		return (int) (dataPoint >>> 8 & 0xFFF | (dataPoint >>> RENDER_MIN_Y_HIGH_BIT & 1) << 12);
+		return get13(dataPoint, 8, RENDER_MIN_Y_HIGH_BIT);
 	}
 
 	public static int renderMaxY(long dataPoint) {
-		return (int) (dataPoint >>> 20 & 0xFFF | (dataPoint >>> RENDER_MAX_Y_HIGH_BIT & 1) << 12);
+		return get13(dataPoint, 20, RENDER_MAX_Y_HIGH_BIT);
 	}
 
 	public static long setRenderMinY(long dataPoint, int minY) {
-		return dataPoint & ~(0xFFFL << 8 | 1L << RENDER_MIN_Y_HIGH_BIT) | (minY & 0xFFFL) << 8 | (minY >>> 12 & 1L) << RENDER_MIN_Y_HIGH_BIT;
+		return set13(dataPoint, 8, RENDER_MIN_Y_HIGH_BIT, minY);
 	}
 
 	public static long setRenderMaxY(long dataPoint, int maxY) {
-		return dataPoint & ~(0xFFFL << 20 | 1L << RENDER_MAX_Y_HIGH_BIT) | (maxY & 0xFFFL) << 20 | (maxY >>> 12 & 1L) << RENDER_MAX_Y_HIGH_BIT;
+		return set13(dataPoint, 20, RENDER_MAX_Y_HIGH_BIT, maxY);
 	}
 
 	/** Red (shift 48) or blue (shift 32) without touching the Y bit in its lowest bit. */
@@ -128,6 +130,15 @@ public final class ExtendedHeight {
 	/** Min and max Y both 0: DH's "void" data point. */
 	public static boolean renderZeroHeight(long dataPoint) {
 		return (dataPoint & (0xFFFFFFL << 8 | 1L << RENDER_MIN_Y_HIGH_BIT | 1L << RENDER_MAX_Y_HIGH_BIT)) == 0;
+	}
+
+	/** A 13-bit value: bits 0–11 at {@code lowShift}, bit 12 at {@code highBit}. */
+	private static int get13(long dataPoint, int lowShift, int highBit) {
+		return (int) (dataPoint >>> lowShift & 0xFFF | (dataPoint >>> highBit & 1) << 12);
+	}
+
+	private static long set13(long dataPoint, int lowShift, int highBit, int value) {
+		return dataPoint & ~(0xFFFL << lowShift | 1L << highBit) | (value & 0xFFFL) << lowShift | (value >>> 12 & 1L) << highBit;
 	}
 
 	/** The checks of DH's {@code RenderDataPointUtil.createDataPoint} with the wider Y range; null if valid. */

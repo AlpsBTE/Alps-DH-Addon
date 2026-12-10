@@ -34,9 +34,6 @@ public final class SelfCheck {
 	}
 
 	private static final String DH_CORE = "com.seibel.distanthorizons.core.";
-	private static final String FULL = DH_CORE + "util.FullDataPointUtil";
-	private static final String RENDER = DH_CORE + "util.RenderDataPointUtil";
-	private static final String REDUCING = DH_CORE + "util.RenderDataPointReducingList";
 
 	private static final List<Hook> HOOKS = List.of(
 			new Hook(Feature.NO_OVERWRITE, "DhClientLevelMixin",
@@ -47,9 +44,9 @@ public final class SelfCheck {
 					List.of()),
 			// One hook per data point layout mixin (protocol section 8). AddonMixinPlugin applies the three all or none,
 			// after checking every method they overwrite or shadow against DH, so one method each shows whether they are in.
-			extended("FullDataPointUtilMixin", FULL, "getHeight", "long"),
-			extended("RenderDataPointUtilMixin", RENDER, "getYMax", "long"),
-			extended("RenderDataPointReducingListMixin", REDUCING, "setMinY", "int", "int"));
+			extended("FullDataPointUtilMixin", "getHeight", "long"),
+			extended("RenderDataPointUtilMixin", "getYMax", "long"),
+			extended("RenderDataPointReducingListMixin", "setMinY", "int", "int"));
 
 	private static volatile List<Result> lastResults = List.of();
 
@@ -69,8 +66,8 @@ public final class SelfCheck {
 		return lastResults;
 	}
 
-	private static Hook extended(String mixin, String targetClass, String method, String... params) {
-		return new Hook(Feature.EXTENDED_HEIGHT, mixin, targetClass, method, List.of(params));
+	private static Hook extended(String mixin, String method, String... params) {
+		return new Hook(Feature.EXTENDED_HEIGHT, mixin, AddonMixinPlugin.DATA_POINT_TARGETS.get(mixin), method, List.of(params));
 	}
 
 	private static Result check(Hook hook, ClassLoader loader) {

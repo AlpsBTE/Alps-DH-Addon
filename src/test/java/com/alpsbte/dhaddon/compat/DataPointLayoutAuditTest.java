@@ -9,7 +9,10 @@ import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.IntInsnNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.spongepowered.asm.mixin.Overwrite;
+import org.spongepowered.asm.util.Annotations;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.net.JarURLConnection;
 import java.util.Collections;
@@ -45,34 +48,19 @@ class DataPointLayoutAuditTest {
 
 	private static final Set<Integer> LAYOUT_INTS = Set.of(4095, 6095); // Y mask, MAX_WORLD_Y_SIZE
 
-	private static final String OVERWRITTEN = "overwritten";
+	private static final String DH = "com.seibel.distanthorizons.";
 
-	/** Method ({@code class#name descriptor}, class relative to {@code com.seibel.distanthorizons}) to why it's fine. */
-	private static final Map<String, String> KNOWN = Map.ofEntries(
-			entry("core.util.FullDataPointUtil#encode(IIIBB)J", OVERWRITTEN),
-			entry("core.util.FullDataPointUtil#validateData(IIIBB)V", OVERWRITTEN),
-			entry("core.util.FullDataPointUtil#getId(J)I", OVERWRITTEN),
-			entry("core.util.FullDataPointUtil#getHeight(J)I", OVERWRITTEN),
-			entry("core.util.FullDataPointUtil#getBottomY(J)I", OVERWRITTEN),
-			entry("core.util.FullDataPointUtil#setId(JI)J", OVERWRITTEN),
-			entry("core.util.FullDataPointUtil#setHeight(JI)J", OVERWRITTEN),
-			entry("core.util.FullDataPointUtil#setBottomY(JI)J", OVERWRITTEN),
+	/**
+	 * Methods that are fine without an overwrite ({@code class#name descriptor}, class relative to {@code com.seibel.distanthorizons}),
+	 * with the reason. Overwritten ones come from the mixins' {@code @Overwrite} methods.
+	 */
+	private static final Map<String, String> HARMLESS = Map.ofEntries(
 			entry("core.util.FullDataPointUtil#<clinit>()V", "computes the masks the overwritten methods no longer read"),
 			entry("core.util.FullDataPointUtil#getSkyLight(J)I", "sky light keeps bits 56–59 in the full data point"),
 			entry("core.util.FullDataPointUtil#setSkyLight(JI)J", "sky light keeps bits 56–59 in the full data point"),
-			entry("core.util.RenderDataPointUtil#createDataPoint(IIIIIIIII)J", OVERWRITTEN),
-			entry("core.util.RenderDataPointUtil#getYMax(J)S", OVERWRITTEN),
-			entry("core.util.RenderDataPointUtil#getYMin(J)S", OVERWRITTEN),
-			entry("core.util.RenderDataPointUtil#setYMin(JI)J", OVERWRITTEN),
 			entry("core.util.RenderDataPointUtil#getAlpha(J)S", "alpha keeps DH's bits 56–59 in the render data point"),
-			entry("core.util.RenderDataPointUtil#hasZeroHeight(J)Z", OVERWRITTEN),
 			entry("core.util.RenderDataPointUtil#getColor(J)I", "reads the Y bits in red and blue as a colour change of 1/255"),
-			entry("core.util.RenderDataPointReducingList#setMinY(II)V", OVERWRITTEN),
-			entry("core.util.RenderDataPointReducingList#setMaxY(II)V", OVERWRITTEN),
 			entry("core.util.RenderDataPointReducingList#setAlpha(II)V", "alpha keeps DH's bits 56–59 in the render data point"),
-			entry("core.util.RenderDataPointReducingList#setRed(II)V", OVERWRITTEN),
-			entry("core.util.RenderDataPointReducingList#setBlue(II)V", OVERWRITTEN),
-			entry("core.util.RenderDataPointReducingList#reduceToOne(Lcom/seibel/distanthorizons/core/dataObjects/render/columnViews/ColumnRenderView;)J", OVERWRITTEN),
 			entry("core.dataObjects.transformers.LodDataBuilder#validateOrThrowApiDataColumn(Ljava/util/List;)V",
 					"caps data from DH's API (other mods) at 6095; server data never passes it"));
 
@@ -99,9 +87,26 @@ class DataPointLayoutAuditTest {
 			}
 		}
 
-		assertEquals(new TreeSet<>(KNOWN.keySet()), found,
+		Set<String> known = overwritten();
+		known.addAll(HARMLESS.keySet());
+		assertEquals(known, found,
 				"DH methods that take data points apart changed. A new one needs an extended height overwrite (or a reason here); "
 						+ "a missing one means DH moved code, so check the overwrites still cover it.");
+	}
+
+	/** Every DH method the data point mixins overwrite, from their {@code @Overwrite} annotations. */
+	private static Set<String> overwritten() throws IOException {
+		Set<String> methods = new TreeSet<>();
+		for (Map.Entry<String, String> mixin : AddonMixinPlugin.DATA_POINT_TARGETS.entrySet()) {
+			ClassNode node = new ClassNode();
+			new ClassReader("com.alpsbte.dhaddon.mixin." + mixin.getKey()).accept(node, ClassReader.SKIP_CODE);
+			for (MethodNode method : node.methods) {
+				if (Annotations.getVisible(method, Overwrite.class) != null) {
+					methods.add(mixin.getValue().substring(DH.length()) + "#" + method.name + method.desc);
+				}
+			}
+		}
+		return methods;
 	}
 
 	private static boolean usesLayoutConstants(MethodNode method) {
