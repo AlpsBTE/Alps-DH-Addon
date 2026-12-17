@@ -5,8 +5,13 @@ import com.alpsbte.dhaddon.net.ChannelProtocol;
 import com.alpsbte.dhaddon.session.StackSession;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.seibel.distanthorizons.common.wrappers.world.ClientLevelWrapper;
+import com.seibel.distanthorizons.core.level.DhClientServerLevel;
+import com.seibel.distanthorizons.core.level.IDhLevel;
+import com.seibel.distanthorizons.core.wrapperInterfaces.world.IClientLevelWrapper;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Window base (protocol feature {@code STACK_WINDOW}).
@@ -27,6 +32,10 @@ import org.spongepowered.asm.mixin.injection.At;
  * data API. None of them stores data. Stored and network LOD data is relative to the chunk's own
  * minimum Y ({@code DH: LodDataBuilder.createFromChunk} uses {@code chunkWrapper.getInclusiveMinBuildHeight()}),
  * so the override only moves rendering.
+ *
+ * <p>On an integrated server DH's level load event only covers the server side. {@code setDhLevel} is
+ * where DH attaches the client level there ({@code DH: DhClientServerWorld.getOrLoadLevel}). At HEAD the
+ * layer is known before DH ticks the level and builds buffers.
  */
 @Mixin(ClientLevelWrapper.class)
 public abstract class ClientLevelWrapperMixin {
@@ -40,5 +49,13 @@ public abstract class ClientLevelWrapperMixin {
 		}
 		HookStats.MIN_HEIGHT_OVERRIDDEN.increment();
 		return layer.windowBaseInLevel();
+	}
+
+	@Inject(method = "setDhLevel", at = @At("HEAD"))
+	private void alpsDhAddon$integratedLevelLoad(IDhLevel dhLevel, CallbackInfo ci) {
+		if (dhLevel instanceof DhClientServerLevel level) {
+			// The server wrapper's folder: DH's integrated save structure only accepts server wrappers.
+			StackSession.onLevelLoad((IClientLevelWrapper) this, level.getServerLevelWrapper().getDhSaveFolder());
+		}
 	}
 }

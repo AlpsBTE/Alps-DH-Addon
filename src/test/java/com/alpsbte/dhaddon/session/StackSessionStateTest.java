@@ -31,7 +31,7 @@ class StackSessionStateTest {
 		assertEquals(StackSession.Status.HELLO_SENT, StackSession.snapshot().status());
 		assertTrue(StackSession.helloSent());
 		StackSession.onWelcome(new ChannelMessage.Welcome(1, 7));
-		StackSession.onStackInfo(INFO);
+		StackSession.onStackInfo(INFO, null);
 		StackSession.Snapshot connected = StackSession.snapshot();
 		assertEquals(StackSession.Status.CONNECTED, connected.status());
 		assertEquals(INFO, connected.stackInfo());
@@ -41,7 +41,7 @@ class StackSessionStateTest {
 	@Test
 	void stackInfoBeforeWelcomeIsIgnored() {
 		StackSession.onHelloSent(HELLO);
-		StackSession.onStackInfo(INFO);
+		StackSession.onStackInfo(INFO, null);
 		assertNull(StackSession.snapshot().stackInfo());
 	}
 
@@ -62,7 +62,7 @@ class StackSessionStateTest {
 			StackSession.onWelcome(new ChannelMessage.Welcome(protocol, 0));
 			assertEquals(StackSession.Status.INCOMPATIBLE, StackSession.snapshot().status(), "protocol " + protocol);
 			assertNull(StackSession.snapshot().stackInfo());
-			StackSession.onStackInfo(INFO);
+			StackSession.onStackInfo(INFO, null);
 			assertNull(StackSession.snapshot().stackInfo());
 			StackSession.reset();
 		}
@@ -80,6 +80,6 @@ class StackSessionStateTest {
 	static void connect() {
 		StackSession.onHelloSent(HELLO);
 		StackSession.onWelcome(new ChannelMessage.Welcome(1, 7));
-		StackSession.onStackInfo(INFO);
+		StackSession.onStackInfo(INFO, null);
 	}
 }

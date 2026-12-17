@@ -3,6 +3,7 @@ package com.alpsbte.dhaddon;
 import com.alpsbte.dhaddon.net.ChannelMessage;
 import com.alpsbte.dhaddon.net.ChannelProtocol;
 
+import java.util.HexFormat;
 import java.util.List;
 
 /** The production layout: Terra1 at offset 0, Terra2 at offset 4032 under the stack key. */
@@ -13,6 +14,9 @@ public final class Fixtures {
 
 	/** Extent -64..6063 in stack Y, as in the protocol document's example. No features. */
 	public static final ChannelMessage.Stack ALPS = alps(0);
+
+	/** Protocol 4.5: Terra1 at 0 and Terra2 at 4032, stack window with extended height from -64. */
+	public static final byte[] EXTENDED_STACK_INFO = HexFormat.of().parseHex("03000100840004616C70730000001BFFFFFFC0000017AFFFFFFFC0000000000002003100106D696E6563726166743A74657272613100196468732D737461636B3A616C70732D622D36342D683831393100000000003100106D696E6563726166743A74657272613200196468732D737461636B3A616C70732D622D36342D683831393100000FC01FFF");
 
 	private Fixtures() {}
 

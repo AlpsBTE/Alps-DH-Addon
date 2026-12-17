@@ -52,7 +52,7 @@ public final class AlpsDhAddon implements ClientModInitializer {
 			@Override
 			public void onLevelLoad(DhApiEventParam<DhApiLevelLoadEvent.EventParam> input) {
 				if (input.value.levelWrapper instanceof IClientLevelWrapper level) {
-					StackSession.onLevelLoad(level);
+					StackSession.onLevelLoad(level, level.getDhSaveFolder());
 				}
 			}
 		});

@@ -41,6 +41,8 @@ Each feature is only offered to the server if its DH hook passed the startup che
 
 Extended height gives LOD heights a 13th bit, stored in otherwise unused bits of DH's data point ([protocol section 8](docs/addon-channel-protocol.md#8-data-point-layout-with-extended_height)). Everything below 4096 blocks keeps exactly DH's layout, so existing local LODs stay valid. To use DH's own layout instead, start the game with `-Dalpsdhaddon.extendedHeight=false`; extended-height stacks then show per-world LODs.
 
+The addon keeps the stack information next to DH's local LODs, so they are also drawn at the right height when DH loads them without the server. The file is written the first time you enter the stack.
+
 ## Requirements
 
 | | Version |

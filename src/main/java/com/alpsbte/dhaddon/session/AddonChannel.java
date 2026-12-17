@@ -120,7 +120,7 @@ public final class AddonChannel {
 
 		switch (message) {
 			case ChannelMessage.Welcome welcome -> StackSession.onWelcome(welcome);
-			case ChannelMessage.StackInfo stackInfo -> StackSession.onStackInfo(stackInfo);
+			case ChannelMessage.StackInfo stackInfo -> StackSession.onStackInfo(stackInfo, data);
 			case null, default -> AlpsDhAddon.LOGGER.debug("Ignoring addon message of type {}", data.length > 0 ? Byte.toUnsignedInt(data[0]) : -1);
 		}
 	}

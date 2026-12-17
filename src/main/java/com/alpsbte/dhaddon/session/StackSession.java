@@ -7,6 +7,8 @@ import com.alpsbte.dhaddon.net.ChannelProtocol;
 import com.seibel.distanthorizons.core.level.IServerKeyedClientLevel;
 import com.seibel.distanthorizons.core.wrapperInterfaces.world.IClientLevelWrapper;
 
+import java.io.File;
+
 /**
  * What the server told us on the addon channel during this play session, and which stack layer
  * the loaded DH level belongs to (protocol section 5).
@@ -76,9 +78,14 @@ public final class StackSession {
 	private static int helloCount;
 	private static ChannelMessage.Welcome welcome;
 	private static ChannelMessage.StackInfo stackInfo;
+	/** {@link #stackInfo} as received, for {@link SavedStackInfo}. */
+	private static byte[] stackInfoData;
 
 	/** The DH client level loaded now, from DH's level events. Null between levels. */
 	private static IClientLevelWrapper loadedLevel;
+
+	/** The layer {@link SavedStackInfo} gives for {@link #loadedLevel} if that has no server level key; otherwise null. */
+	private static Match savedLayer;
 
 	private static volatile ActiveLayer active;
 
@@ -133,6 +140,11 @@ public final class StackSession {
 			helloCount = 0;
 			welcome = null;
 			stackInfo = null;
+
+			if (!(loadedLevel instanceof IServerKeyedClientLevel)) {
+				loadedLevel = null;
+				savedLayer = null;
+			}
 			updateActive("session reset");
 		}
 	}
@@ -180,23 +192,33 @@ public final class StackSession {
 		}
 	}
 
-	static void onStackInfo(ChannelMessage.StackInfo message) {
+	/** @param data the message as received */
+	static void onStackInfo(ChannelMessage.StackInfo message, byte[] data) {
 		synchronized (LOCK) {
 			if (status != Status.CONNECTED) {
 				AlpsDhAddon.LOGGER.warn("Ignoring StackInfo received in state {}", status);
 				return;
 			}
 			stackInfo = message;
+			stackInfoData = data;
 			AlpsDhAddon.LOGGER.info("StackInfo: {} stack(s)", message.stacks().size());
 			updateActive("stack info");
+			saveStackInfo();
 		}
 	}
 
-	/** DH fires this before it builds any buffers for the level. */
-	public static void onLevelLoad(IClientLevelWrapper level) {
+	/**
+	 * Called before DH builds any buffers for the level.
+	 *
+	 * @param saveFolder where DH keeps the level's LODs. A level without a server level key can't be
+	 *        matched to the server's stacks; its layer comes from the stack info saved there, if any.
+	 */
+	public static void onLevelLoad(IClientLevelWrapper level, File saveFolder) {
 		synchronized (LOCK) {
 			loadedLevel = level;
+			savedLayer = level instanceof IServerKeyedClientLevel ? null : SavedStackInfo.load(saveFolder, level.getDimensionName());
 			updateActive("level load");
+			saveStackInfo();
 		}
 	}
 
@@ -205,6 +227,7 @@ public final class StackSession {
 			// Identity: DH may load the next level before it unloads the previous one.
 			if (loadedLevel == level) {
 				loadedLevel = null;
+				savedLayer = null;
 				updateActive("level unload");
 			}
 		}
@@ -231,13 +254,9 @@ public final class StackSession {
 	/** Caller holds {@link #LOCK}. */
 	private static void updateActive(String reason) {
 		IClientLevelWrapper level = loadedLevel;
-		ActiveLayer next = null;
-		if (level instanceof IServerKeyedClientLevel keyed) {
-			Match match = findLayer(stackInfo, level.getDimensionName(), keyed.getServerLevelKey());
-			if (match != null) {
-				next = new ActiveLayer(level, match.stack(), match.layer());
-			}
-		}
+		Match match = level instanceof IServerKeyedClientLevel keyed
+				? findLayer(stackInfo, level.getDimensionName(), keyed.getServerLevelKey()) : savedLayer;
+		ActiveLayer next = match != null ? new ActiveLayer(level, match.stack(), match.layer()) : null;
 
 		ActiveLayer previous = active;
 		active = next;
@@ -270,6 +289,16 @@ public final class StackSession {
 					ChannelProtocol.Feature.describe(next.stack().features()), reason);
 		} else if (previous != null) {
 			AlpsDhAddon.LOGGER.info("Level {} is no longer a stack layer ({})", previous.layer().levelKey(), reason);
+		}
+	}
+
+	/**
+	 * Keeps the stack info with the stack's LODs. Only for a level matched by its server level key: a
+	 * layer that was read from there is not written back. Caller holds {@link #LOCK}.
+	 */
+	private static void saveStackInfo() {
+		if (savedLayer == null && active != null && active.has(ChannelProtocol.Feature.STACK_WINDOW)) {
+			SavedStackInfo.save(active.level().getDhSaveFolder(), stackInfoData);
 		}
 	}
 

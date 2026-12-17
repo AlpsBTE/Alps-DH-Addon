@@ -1,5 +1,6 @@
 package com.alpsbte.dhaddon.net;
 
+import com.alpsbte.dhaddon.Fixtures;
 import org.junit.jupiter.api.Test;
 
 import java.util.HexFormat;
@@ -43,9 +44,6 @@ class ChannelCodecTest {
 		assertArrayEquals(bytes(HELLO_HEX), ChannelCodec.encodeHello(new ChannelMessage.Hello(1, 1, 7, "0.1.0", "3.3.4")));
 	}
 
-	/** Protocol 4.5: stack window with extended height, window base -64. */
-	static final String EXTENDED_STACK_INFO_HEX = "03000100840004616C70730000001BFFFFFFC0000017AFFFFFFFC0000000000002003100106D696E6563726166743A74657272613100196468732D737461636B3A616C70732D622D36342D683831393100000000003100106D696E6563726166743A74657272613200196468732D737461636B3A616C70732D622D36342D683831393100000FC01FFF";
-
 	@Test
 	void decodesExtendedDocumentExample() throws Exception {
 		assertArrayEquals(bytes("01" + "0001" + "0001" + "0000001F" + "0005302E312E30" + "0005332E332E34"),
@@ -54,7 +52,7 @@ class ChannelCodecTest {
 				new ChannelMessage.Stack("alps", 0x1B, -64, 6063, -64, 0, List.of(
 						new ChannelMessage.Layer("minecraft:terra1", "dhs-stack:alps-b-64-h8191", 0),
 						new ChannelMessage.Layer("minecraft:terra2", "dhs-stack:alps-b-64-h8191", 4032)), 8191)));
-		ChannelMessage.StackInfo decoded = (ChannelMessage.StackInfo) ChannelCodec.decode(bytes(EXTENDED_STACK_INFO_HEX));
+		ChannelMessage.StackInfo decoded = (ChannelMessage.StackInfo) ChannelCodec.decode(Fixtures.EXTENDED_STACK_INFO);
 		assertEquals(expected, decoded);
 		assertEquals(8191, decoded.stacks().getFirst().usableWindowHeight());
 	}
