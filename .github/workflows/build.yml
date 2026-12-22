@@ -1,0 +1,20 @@
+name: Build
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+          cache: gradle
+      - run: ./gradlew build
+      # The DH jar audit only sees the version it runs against, so repeat the tests for the oldest supported DH.
+      - run: ./gradlew test -Pdh_version=3.4.0-26.3

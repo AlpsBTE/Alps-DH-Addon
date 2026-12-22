@@ -1,5 +1,6 @@
 package com.alpsbte.dhaddon.compat;
 
+import com.seibel.distanthorizons.coreapi.ModInfo;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.ClassNode;
@@ -9,6 +10,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /**
  * {@code CameraZoomMixin} injects with {@code require = 0}, so a DH update that moves its targets would
@@ -18,6 +20,7 @@ class CameraZoomTargetTest {
 
 	@Test
 	void updateReadsTheLevelRangeOnce() throws Exception {
+		assumeFalse(ModInfo.VERSION.equals("3.4.0"), "DH only has the zoom range limit since 3.4.1");
 		ClassNode node = new ClassNode();
 		new ClassReader("com.seibel.distanthorizons.core.render.CameraZoom").accept(node, ClassReader.SKIP_DEBUG);
 		List<String> calls = node.methods.stream().filter(m -> m.name.equals("update"))
