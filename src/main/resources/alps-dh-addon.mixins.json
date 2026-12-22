@@ -5,6 +5,7 @@
 	"plugin": "com.alpsbte.dhaddon.compat.AddonMixinPlugin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"CameraZoomMixin",
 		"ClientLevelWrapperMixin",
 		"DhClientLevelMixin",
 		"FullDataPointUtilMixin",

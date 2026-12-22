@@ -69,8 +69,7 @@ public final class StackCulling implements IDhApiCullingFrustum {
 			this.lastPass = new Pass(this.overridden, this.box, this.tested, this.culled, this.rescued, this.dh);
 		}
 
-		StackSession.ActiveLayer layer = StackSession.active();
-		YRange range = layer == null ? null : serverRange(layer.stack(), layer.layer(), worldMinBlockY, worldMaxBlockY);
+		YRange range = activeRange(worldMinBlockY, worldMaxBlockY);
 		this.overridden = range != null;
 		this.box = this.overridden ? range : new YRange(worldMinBlockY, worldMaxBlockY);
 		this.frustum.update(this.box.min(), this.box.max(), worldViewProjection);
@@ -105,6 +104,12 @@ public final class StackCulling implements IDhApiCullingFrustum {
 	/** The last sampled pass, or null before the first one. */
 	public Pass lastPass() {
 		return this.lastPass;
+	}
+
+	/** {@link #serverRange} for the loaded level; null outside a stack too. */
+	public static YRange activeRange(int dhMinY, int dhMaxY) {
+		StackSession.ActiveLayer layer = StackSession.active();
+		return layer == null ? null : serverRange(layer.stack(), layer.layer(), dhMinY, dhMaxY);
 	}
 
 	/**

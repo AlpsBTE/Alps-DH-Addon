@@ -175,7 +175,7 @@ Conversions on the client, for a level in a layer with `offset`:
 | Value | In the level's own Y |
 |---|---|
 | Window base (`getMinHeight` override) | `windowBase - offset`, so the layer's LODs line up with its vanilla chunks. Terra2 with base 0: -4032 |
-| Culling extent | `extentMinY - offset` to `extentMaxY - offset` |
+| Culling and zoom extent | `extentMinY - offset` to `extentMaxY - offset` |
 
 ### 5.3 Level keys and ordering
 
@@ -198,7 +198,7 @@ Bits in `Hello.features`, `Welcome.features` and `Stack.features`. Unknown bits 
 | 0 | `0x01` | `NO_OVERWRITE` | `DhClientLevel.shouldProcessChunkUpdate` returns false | No stale marks, repairs or stale check for this player in this stack (`DhSupport.onSectionEnteredClientView`, `onSectionLeftClientView`, `repairClientLod`, `LodHandler.register`) |
 | 1 | `0x02` | `CULLING` | Culling override with the stack extent, joined with DH's own box (main pass only, not the shader shadow pass) | Nothing beyond the extent in `Stack` |
 | 2 | `0x04` | `NEAR_LODS` | Overdraw prevention set to `nearLods` through the DH API while in the stack, cleared on leaving. A value outside 0.05–1.0 is ignored | Enabled only in stacks with `addon.near_lods` set; sends its value in `nearLods` |
-| 3 | `0x08` | `STACK_WINDOW` | `getMinHeight` (and later `getMaxHeight`) override with the window | Stack level key, stack LODs, pushes to every layer. Enabled only together with `NO_OVERWRITE`, so the client never stores LODs it built from one world's chunks in the stack's level |
+| 3 | `0x08` | `STACK_WINDOW` | `getMinHeight` override with the window | Stack level key, stack LODs, pushes to every layer. Enabled only together with `NO_OVERWRITE`, so the client never stores LODs it built from one world's chunks in the stack's level |
 | 4 | `0x10` | `EXTENDED_HEIGHT` | Data point layout of section 8, and a window of `windowHeight` blocks | Enabled only in stacks with `addon.extended_height` and only together with `STACK_WINDOW`. In such a stack a client without this bit gets no `STACK_WINDOW` either, since the stack's LODs use heights it can't read; it sees per-world LODs. Sends 8191 in `windowHeight` |
 | 5–31 | | | Reserved | |
 

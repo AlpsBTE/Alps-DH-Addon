@@ -7,6 +7,7 @@ public final class HookStats {
 
 	public static final LongAdder CHUNK_UPDATES_SKIPPED = new LongAdder();
 	public static final LongAdder MIN_HEIGHT_OVERRIDDEN = new LongAdder();
+	public static final LongAdder ZOOM_RANGE_OVERRIDDEN = new LongAdder();
 
 	private HookStats() {}
 }

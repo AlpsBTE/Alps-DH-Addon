@@ -32,7 +32,7 @@ The server decides everything. The addon announces what this client can do, the 
 | Feature | What it does |
 |---|---|
 | no-overwrite | The client keeps the server's combined stack LODs instead of replacing them with single-world ones built from loaded chunks |
-| culling | DH's culling box spans the whole stack, so peaks from other layers don't vanish when only their top is in view |
+| culling | DH's culling box spans the whole stack, so peaks from other layers don't vanish when only their top is in view, and keep their extra detail when you zoom in |
 | near LODs | Lets the neighbouring layer's LODs render close to the camera, through DH's overdraw prevention (API override, never written to the player's config) |
 | stack window | Lines every layer's LODs up in one shared Y window, so the layer below is visible from the layer above |
 | extended height | The window holds 8191 blocks instead of 4095, so summits above 4095 blocks over the window base are not cut off. The server turns it on per stack (`addon.extended_height`) |
@@ -73,7 +73,7 @@ Put the addon's jar into your `mods` folder next to Distant Horizons 3.4.0 or 3.
 ```
 ./gradlew build       # jar in build/libs/, runs the unit tests
 ./gradlew test        # codec against the protocol example bytes, session, culling box, near LODs, feature check,
-					  # data point layouts against DH's own, audit of the DH jar for code that packs data points itself
+					  # data point layouts against DH's own, audit of the DH jar for code that packs data points itself, zoom hook targets
 ./gradlew runClient   # dev client with DH 3.4.1, game dir in run/
 ```
 
@@ -88,8 +88,8 @@ src/main/java/com/alpsbte/dhaddon/
   feature/           near LODs, stack culling, hook counters
   command/           /dhaddon and its chat formatting
   net/               wire format: protocol constants, messages, codec, Fabric payload
-  compat/            mixin config plugin, startup check of every mixin target, feature bits
-  mixin/             no-overwrite, window base and data point layout (extended height) mixins
+  compat/            mixin config plugin, startup check of the feature hooks, feature bits
+  mixin/             no-overwrite, window base, zoom range and data point layout (extended height) mixins
 ```
 
 ### Protocol
