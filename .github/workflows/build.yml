@@ -16,5 +16,6 @@ jobs:
           java-version: 25
           cache: gradle
       - run: ./gradlew build
-      # The DH jar audit only sees the version it runs against, so repeat the tests for the oldest supported DH.
+      # The DH jar audit only sees the version it runs against, so repeat the tests for the older supported ones.
       - run: ./gradlew test -Pdh_version=3.4.0-26.3
+      - run: ./gradlew test -Pdh_version=3.4.1-26.3

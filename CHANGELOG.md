@@ -4,6 +4,10 @@
 
 First stable release. From here on, addon channel protocol v1, the `/dhaddon` commands and the `-Dalpsdhaddon.extendedHeight` flag only change in a breaking way with a 2.0.
 
+### Added
+
+- Support for Distant Horizons 3.5.0; 3.4.0 and 3.4.1 still work
+
 ### Fixed
 
 - Peaks from other stack layers keep their extra LOD detail when you zoom in
