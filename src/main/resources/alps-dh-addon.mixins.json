@@ -9,6 +9,7 @@
 		"ClientLevelWrapperMixin",
 		"DhClientLevelMixin",
 		"FullDataPointUtilMixin",
+		"LodRenderSectionMixin",
 		"RenderDataPointReducingListMixin",
 		"RenderDataPointUtilMixin"
 	],

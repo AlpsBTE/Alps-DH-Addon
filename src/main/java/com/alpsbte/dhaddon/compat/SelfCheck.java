@@ -13,8 +13,9 @@ import java.util.List;
  * changed DH fails here instead of crashing the game, and {@link FeatureCheck} keeps the feature
  * out of {@code Hello}.
  *
- * <p>{@code CameraZoomMixin} is left out on purpose: it only affects LOD detail, and a failed hook here withdraws
- * its whole feature. {@code CameraZoomTargetTest} and the debug counter cover it.
+ * <p>{@code CameraZoomMixin} and {@code LodRenderSectionMixin} are left out on purpose: they only affect LOD detail,
+ * and a failed hook here withdraws a whole feature. {@code MixinTargetTest} and the debug
+ * counters cover them.
  *
  * <p>A passing check means the hook is in place. Whether it fires is shown by the counters in
  * {@code /dhaddon debug}.

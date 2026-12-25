@@ -197,7 +197,8 @@ public final class AddonCommand {
 				: "x" + session.helloCount() + ", offered " + Feature.describe(session.lastHello().features()), ChatFormatting.WHITE)));
 		send(src, row("Counters ", text("chunk updates skipped " + HookStats.CHUNK_UPDATES_SKIPPED.sum()
 				+ " · getMinHeight overrides " + HookStats.MIN_HEIGHT_OVERRIDDEN.sum()
-				+ " · zoom range overrides " + HookStats.ZOOM_RANGE_OVERRIDDEN.sum(), ChatFormatting.WHITE)));
+				+ " · zoom range overrides " + HookStats.ZOOM_RANGE_OVERRIDDEN.sum()
+				+ " · placeholder columns ignored " + HookStats.PLACEHOLDER_COLUMNS_IGNORED.sum(), ChatFormatting.WHITE)));
 		send(src, row("Culling  ", text(describe(AlpsDhAddon.culling()), ChatFormatting.WHITE)));
 		Float applied = NearLods.applied();
 		send(src, row("Overdraw ", text("applied " + (applied == null ? "none" : applied) + "; " + NearLods.describeDh(), ChatFormatting.WHITE)));

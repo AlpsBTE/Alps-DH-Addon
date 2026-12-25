@@ -11,6 +11,7 @@ First stable release. From here on, addon channel protocol v1, the `/dhaddon` co
 ### Fixed
 
 - Peaks from other stack layers keep their extra LOD detail when you zoom in
+- Terrain no longer drops to a much lower LOD for a moment while you move, on servers that send coarse LODs (needs DH 3.5.0)
 
 ## 0.3.1-beta (2026-12-17)
 

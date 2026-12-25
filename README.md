@@ -73,7 +73,7 @@ Put the addon's jar into your `mods` folder next to Distant Horizons, then join 
 ```
 ./gradlew build       # jar in build/libs/, runs the unit tests
 ./gradlew test        # codec against the protocol example bytes, session, culling box, near LODs, feature check,
-					  # data point layouts against DH's own, audit of the DH jar for code that packs data points itself, zoom hook targets
+					  # data point layouts against DH's own, audit of the DH jar for code that packs data points itself, mixin targets
 ./gradlew runClient   # dev client with DH 3.5.0, game dir in run/
 ```
 
@@ -89,7 +89,7 @@ src/main/java/com/alpsbte/dhaddon/
   command/           /dhaddon and its chat formatting
   net/               wire format: protocol constants, messages, codec, Fabric payload
   compat/            mixin config plugin, startup check of the feature hooks, feature bits
-  mixin/             no-overwrite, window base, zoom range and data point layout (extended height) mixins
+  mixin/             no-overwrite, window base, zoom range, terrain wait and data point layout (extended height) mixins
 ```
 
 ### Protocol
