@@ -1,6 +1,6 @@
 package com.alpsbte.dhaddon.command;
 
-import com.alpsbte.dhaddon.AlpsDhAddon;
+import com.alpsbte.dhaddon.StackedHorizons;
 import com.alpsbte.dhaddon.compat.FeatureCheck;
 import com.alpsbte.dhaddon.compat.SelfCheck;
 import com.alpsbte.dhaddon.feature.HookStats;
@@ -52,7 +52,7 @@ public final class AddonCommand {
 				.then(literal("debug").executes(ctx -> debug(ctx.getSource())))
 				.then(literal("reconnect").executes(ctx -> reconnect(ctx.getSource())))
 				.then(literal("rebuild").executes(ctx -> {
-					Chat.ok(ctx.getSource(), AlpsDhAddon.clearRenderCache());
+					Chat.ok(ctx.getSource(), StackedHorizons.clearRenderCache());
 					return 1;
 				})));
 	}
@@ -61,7 +61,7 @@ public final class AddonCommand {
 
 	private static int status(FabricClientCommandSource src) {
 		StackSession.Snapshot session = StackSession.snapshot();
-		send(src, header("Alps DH Addon", AddonChannel.addonVersion() + " · DH " + DhApi.getModVersion()));
+		send(src, header("Stacked Horizons", AddonChannel.addonVersion() + " · DH " + DhApi.getModVersion()));
 		send(src, row("Server  ", server(session)));
 		send(src, row("Level   ", level(session)));
 		send(src, row("Features", features(session.active())));
@@ -188,7 +188,7 @@ public final class AddonCommand {
 
 	private static int debug(FabricClientCommandSource src) {
 		StackSession.Snapshot session = StackSession.snapshot();
-		send(src, header("Debug", AlpsDhAddon.dhVersion()));
+		send(src, header("Debug", StackedHorizons.dhVersion()));
 		for (SelfCheck.Result result : SelfCheck.lastResults()) {
 			send(src, row("Hook     ", mark(result.ok()).append(text(" " + result.describe(), ChatFormatting.WHITE))));
 		}
@@ -198,7 +198,7 @@ public final class AddonCommand {
 		send(src, row("Counters ", text("chunk updates skipped " + HookStats.CHUNK_UPDATES_SKIPPED.sum()
 				+ " · getMinHeight overrides " + HookStats.MIN_HEIGHT_OVERRIDDEN.sum()
 				+ " · zoom range overrides " + HookStats.ZOOM_RANGE_OVERRIDDEN.sum(), ChatFormatting.WHITE)));
-		send(src, row("Culling  ", text(describe(AlpsDhAddon.culling()), ChatFormatting.WHITE)));
+		send(src, row("Culling  ", text(describe(StackedHorizons.culling()), ChatFormatting.WHITE)));
 		Float applied = NearLods.applied();
 		send(src, row("Overdraw ", text("applied " + (applied == null ? "none" : applied) + "; " + NearLods.describeDh(), ChatFormatting.WHITE)));
 		return 1;

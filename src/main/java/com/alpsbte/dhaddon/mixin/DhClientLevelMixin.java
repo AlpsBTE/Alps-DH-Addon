@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class DhClientLevelMixin {
 
 	@ModifyReturnValue(method = "shouldProcessChunkUpdate", at = @At("RETURN"))
-	private boolean alpsDhAddon$skipOwnLodBuilding(boolean original) {
+	private boolean stackedHorizons$skipOwnLodBuilding(boolean original) {
 		if (original && StackSession.isEnabled(((DhClientLevel) (Object) this).levelWrapper, ChannelProtocol.Feature.NO_OVERWRITE)) {
 			HookStats.CHUNK_UPDATES_SKIPPED.increment();
 			return false;

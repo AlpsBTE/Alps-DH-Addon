@@ -27,8 +27,8 @@ public abstract class CameraZoomMixin {
 	private static final String LEVEL = "Lcom/seibel/distanthorizons/core/wrapperInterfaces/world/IClientLevelWrapper;";
 
 	@WrapOperation(method = "update", at = @At(value = "INVOKE", target = LEVEL + "getMinHeight()I"))
-	private int alpsDhAddon$stackMinY(IClientLevelWrapper level, Operation<Integer> original) {
-		StackCulling.YRange range = alpsDhAddon$range(level);
+	private int stackedHorizons$stackMinY(IClientLevelWrapper level, Operation<Integer> original) {
+		StackCulling.YRange range = stackedHorizons$range(level);
 		if (range == null) {
 			return original.call(level);
 		}
@@ -37,14 +37,14 @@ public abstract class CameraZoomMixin {
 	}
 
 	@WrapOperation(method = "update", at = @At(value = "INVOKE", target = LEVEL + "getMaxHeight()I"))
-	private int alpsDhAddon$stackHeight(IClientLevelWrapper level, Operation<Integer> original) {
-		StackCulling.YRange range = alpsDhAddon$range(level);
+	private int stackedHorizons$stackHeight(IClientLevelWrapper level, Operation<Integer> original) {
+		StackCulling.YRange range = stackedHorizons$range(level);
 		return range == null ? original.call(level) : range.max() - range.min();
 	}
 
 	/** DH's {@code getMaxHeight} is the number of blocks above the minimum Y, not a Y. */
 	@Unique
-	private static StackCulling.YRange alpsDhAddon$range(IClientLevelWrapper level) {
+	private static StackCulling.YRange stackedHorizons$range(IClientLevelWrapper level) {
 		int minY = level.getMinHeight();
 		return StackCulling.activeRange(minY, minY + level.getMaxHeight());
 	}

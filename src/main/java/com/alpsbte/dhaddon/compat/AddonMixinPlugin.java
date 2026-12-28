@@ -67,7 +67,7 @@ public final class AddonMixinPlugin implements IMixinConfigPlugin {
 		if (this.dataPointsMatch == null) {
 			String missing = this.missingDataPointMember();
 			if (missing != null) {
-				LoggerFactory.getLogger("Alps DH Addon").error("Extended height disabled, DH's data point layout left unchanged: this DH version has no {}", missing);
+				LoggerFactory.getLogger("Stacked Horizons").error("Extended height disabled, DH's data point layout left unchanged: this DH version has no {}", missing);
 			}
 			this.dataPointsMatch = missing == null;
 		}

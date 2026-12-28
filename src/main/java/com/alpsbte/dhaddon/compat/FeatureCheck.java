@@ -44,7 +44,7 @@ public final class FeatureCheck {
 			case NO_OVERWRITE, STACK_WINDOW -> hookProblem(feature, results);
 			case EXTENDED_HEIGHT -> {
 				if (!ExtendedHeight.ENABLED) {
-					yield "Turned off with -Dalpsdhaddon.extendedHeight=false.";
+					yield "Turned off with -Dstackedhorizons.extendedHeight=false.";
 				}
 				String problem = hookProblem(feature, results);
 				if (problem == null && hookProblem(Feature.STACK_WINDOW, results) != null) {

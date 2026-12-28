@@ -24,25 +24,37 @@ public abstract class RenderDataPointReducingListMixin {
 	@Shadow
 	public abstract void setData(int index, long dataPoint);
 
-	/** @author Alps DH Addon @reason 13-bit Y */
+	/**
+	 * @author Alps BTE
+	 * @reason 13-bit Y
+	 */
 	@Overwrite
 	public void setMinY(int index, int minY) {
 		this.setData(index, ExtendedHeight.setRenderMinY(this.getData(index), minY));
 	}
 
-	/** @author Alps DH Addon @reason 13-bit Y */
+	/**
+	 * @author Alps BTE
+	 * @reason 13-bit Y
+	 */
 	@Overwrite
 	public void setMaxY(int index, int maxY) {
 		this.setData(index, ExtendedHeight.setRenderMaxY(this.getData(index), maxY));
 	}
 
-	/** @author Alps DH Addon @reason red's lowest bit is max Y bit 12 */
+	/**
+	 * @author Alps BTE
+	 * @reason red's lowest bit is max Y bit 12
+	 */
 	@Overwrite
 	public void setRed(int index, int red) {
 		this.setData(index, ExtendedHeight.setRenderColour(this.getData(index), ExtendedHeight.RENDER_MAX_Y_HIGH_BIT, red));
 	}
 
-	/** @author Alps DH Addon @reason blue's lowest bit is min Y bit 12 */
+	/**
+	 * @author Alps BTE
+	 * @reason blue's lowest bit is min Y bit 12
+	 */
 	@Overwrite
 	public void setBlue(int index, int blue) {
 		this.setData(index, ExtendedHeight.setRenderColour(this.getData(index), ExtendedHeight.RENDER_MIN_Y_HIGH_BIT, blue));
@@ -52,7 +64,8 @@ public abstract class RenderDataPointReducingListMixin {
 	 * DH's version, with the bottom Y set through {@link ExtendedHeight}: the highest visible data point,
 	 * stretched down to the lowest visible bottom. Points {@code skip} accepts don't count (DH 3.4.0).
 	 *
-	 * @author Alps DH Addon @reason 13-bit Y
+	 * @author Alps BTE
+	 * @reason 13-bit Y
 	 */
 	@Overwrite
 	public static long reduceToOne(ColumnRenderView view, LongPredicate skip) {

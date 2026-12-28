@@ -1,6 +1,6 @@
 package com.alpsbte.dhaddon.session;
 
-import com.alpsbte.dhaddon.AlpsDhAddon;
+import com.alpsbte.dhaddon.StackedHorizons;
 import com.alpsbte.dhaddon.compat.FeatureCheck;
 import com.alpsbte.dhaddon.compat.SelfCheck;
 import com.alpsbte.dhaddon.net.ChannelCodec;
@@ -26,7 +26,7 @@ import java.util.HexFormat;
  */
 public final class AddonChannel {
 
-	private static final String ADDON_VERSION = FabricLoader.getInstance().getModContainer("alps-dh-addon")
+	private static final String ADDON_VERSION = FabricLoader.getInstance().getModContainer("stacked-horizons")
 			.map(container -> container.getMetadata().getVersion().getFriendlyString())
 			.orElse("unknown");
 
@@ -64,7 +64,7 @@ public final class AddonChannel {
 	 */
 	public static boolean sendHello(String reason) {
 		if (!ClientPlayNetworking.canSend(ChannelPayload.TYPE)) {
-			AlpsDhAddon.LOGGER.debug("No Hello ({}): the server has not registered the addon channel", reason);
+			StackedHorizons.LOGGER.debug("No Hello ({}): the server has not registered the addon channel", reason);
 			return false;
 		}
 		ChannelMessage.Hello hello = new ChannelMessage.Hello(
@@ -76,11 +76,11 @@ public final class AddonChannel {
 		try {
 			ClientPlayNetworking.send(new ChannelPayload(ChannelCodec.encodeHello(hello)));
 		} catch (IllegalStateException e) {
-			AlpsDhAddon.LOGGER.warn("Could not send Hello ({}): {}", reason, e.getMessage());
+			StackedHorizons.LOGGER.warn("Could not send Hello ({}): {}", reason, e.getMessage());
 			return false;
 		}
 		StackSession.onHelloSent(hello);
-		AlpsDhAddon.LOGGER.info("Hello sent ({}): protocol {}..{}, offered {}", reason,
+		StackedHorizons.LOGGER.info("Hello sent ({}): protocol {}..{}, offered {}", reason,
 				hello.minProtocol(), hello.maxProtocol(), ChannelProtocol.Feature.describe(hello.features()));
 		return true;
 	}
@@ -99,12 +99,12 @@ public final class AddonChannel {
 	}
 
 	public static int availableFeatures() {
-		return FeatureCheck.available(SelfCheck.lastResults(), AlpsDhAddon.culling() != null, DhApi.Delayed.configs != null);
+		return FeatureCheck.available(SelfCheck.lastResults(), StackedHorizons.culling() != null, DhApi.Delayed.configs != null);
 	}
 
 	/** Why this client can't use the feature now, or null if it can. */
 	public static String unavailableReason(ChannelProtocol.Feature feature) {
-		return FeatureCheck.unavailableReason(feature, SelfCheck.lastResults(), AlpsDhAddon.culling() != null, DhApi.Delayed.configs != null);
+		return FeatureCheck.unavailableReason(feature, SelfCheck.lastResults(), StackedHorizons.culling() != null, DhApi.Delayed.configs != null);
 	}
 
 	private static void receive(byte[] data) {
@@ -113,7 +113,7 @@ public final class AddonChannel {
 			message = ChannelCodec.decode(data);
 		} catch (ChannelCodec.MalformedMessageException e) {
 			// A payload can be up to about 1 MiB; the first bytes are enough to see what it was.
-			AlpsDhAddon.LOGGER.warn("Ignoring malformed addon message ({}), {} bytes: {}{}", e.getMessage(), data.length,
+			StackedHorizons.LOGGER.warn("Ignoring malformed addon message ({}), {} bytes: {}{}", e.getMessage(), data.length,
 					HexFormat.of().formatHex(data, 0, Math.min(data.length, LOGGED_BYTES)), data.length > LOGGED_BYTES ? "..." : "");
 			return;
 		}
@@ -121,7 +121,7 @@ public final class AddonChannel {
 		switch (message) {
 			case ChannelMessage.Welcome welcome -> StackSession.onWelcome(welcome);
 			case ChannelMessage.StackInfo stackInfo -> StackSession.onStackInfo(stackInfo, data);
-			case null, default -> AlpsDhAddon.LOGGER.debug("Ignoring addon message of type {}", data.length > 0 ? Byte.toUnsignedInt(data[0]) : -1);
+			case null, default -> StackedHorizons.LOGGER.debug("Ignoring addon message of type {}", data.length > 0 ? Byte.toUnsignedInt(data[0]) : -1);
 		}
 	}
 

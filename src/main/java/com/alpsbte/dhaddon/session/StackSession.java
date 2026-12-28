@@ -1,6 +1,6 @@
 package com.alpsbte.dhaddon.session;
 
-import com.alpsbte.dhaddon.AlpsDhAddon;
+import com.alpsbte.dhaddon.StackedHorizons;
 import com.alpsbte.dhaddon.feature.NearLods;
 import com.alpsbte.dhaddon.net.ChannelMessage;
 import com.alpsbte.dhaddon.net.ChannelProtocol;
@@ -181,11 +181,11 @@ public final class StackSession {
 			if (!ChannelProtocol.speaks(message.protocol())) {
 				stackInfo = null;
 				status = Status.INCOMPATIBLE;
-				AlpsDhAddon.LOGGER.warn("The server chose addon protocol {}, this addon speaks {}. Addon features stay off on this server.",
+				StackedHorizons.LOGGER.warn("The server chose addon protocol {}, this addon speaks {}. Addon features stay off on this server.",
 						message.protocol(), ChannelProtocol.VERSION_RANGE);
 			} else {
 				status = Status.CONNECTED;
-				AlpsDhAddon.LOGGER.info("Addon channel connected, protocol {}, server implements: {}",
+				StackedHorizons.LOGGER.info("Addon channel connected, protocol {}, server implements: {}",
 						message.protocol(), ChannelProtocol.Feature.describe(message.features()));
 			}
 			updateActive("welcome");
@@ -196,12 +196,12 @@ public final class StackSession {
 	static void onStackInfo(ChannelMessage.StackInfo message, byte[] data) {
 		synchronized (LOCK) {
 			if (status != Status.CONNECTED) {
-				AlpsDhAddon.LOGGER.warn("Ignoring StackInfo received in state {}", status);
+				StackedHorizons.LOGGER.warn("Ignoring StackInfo received in state {}", status);
 				return;
 			}
 			stackInfo = message;
 			stackInfoData = data;
-			AlpsDhAddon.LOGGER.info("StackInfo: {} stack(s)", message.stacks().size());
+			StackedHorizons.LOGGER.info("StackInfo: {} stack(s)", message.stacks().size());
 			updateActive("stack info");
 			saveStackInfo();
 		}
@@ -274,9 +274,9 @@ public final class StackSession {
 			builtLevel = level;
 			builtBase = windowBase;
 		} else if (level != null && windowBase != null && !windowBase.equals(builtBase)) {
-			AlpsDhAddon.LOGGER.warn("Window base of the loaded level changed from {} to {} ({}), rebuilding", builtBase, windowBase, reason);
+			StackedHorizons.LOGGER.warn("Window base of the loaded level changed from {} to {} ({}), rebuilding", builtBase, windowBase, reason);
 			builtBase = windowBase;
-			AlpsDhAddon.clearRenderCache();
+			StackedHorizons.clearRenderCache();
 		}
 
 		if (sameLayer(previous, next)) {
@@ -284,11 +284,11 @@ public final class StackSession {
 			return;
 		}
 		if (next != null) {
-			AlpsDhAddon.LOGGER.info("Level {} is layer {} (offset {}) of stack {}, enabled: {} ({})",
+			StackedHorizons.LOGGER.info("Level {} is layer {} (offset {}) of stack {}, enabled: {} ({})",
 					next.layer().levelKey(), next.layer().dimension(), next.layer().offset(), next.stack().name(),
 					ChannelProtocol.Feature.describe(next.stack().features()), reason);
 		} else if (previous != null) {
-			AlpsDhAddon.LOGGER.info("Level {} is no longer a stack layer ({})", previous.layer().levelKey(), reason);
+			StackedHorizons.LOGGER.info("Level {} is no longer a stack layer ({})", previous.layer().levelKey(), reason);
 		}
 	}
 

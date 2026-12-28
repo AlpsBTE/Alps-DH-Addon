@@ -20,9 +20,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /** Entry point: startup self-check, DH event binds, the culling override and {@code /dhaddon}. */
-public final class AlpsDhAddon implements ClientModInitializer {
+public final class StackedHorizons implements ClientModInitializer {
 
-	public static final Logger LOGGER = LoggerFactory.getLogger("Alps DH Addon");
+	public static final Logger LOGGER = LoggerFactory.getLogger("Stacked Horizons");
 
 	private static volatile StackCulling culling;
 

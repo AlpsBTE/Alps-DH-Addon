@@ -2,7 +2,7 @@
 
 Status: version 1. The addon and the [Alps fork of the DHSupport plugin](https://github.com/AlpsBTE/Alps-Distant-Horizons) both implement it, and both codecs are unit-tested against the examples in sections 4.4 and 4.5. The features `NO_OVERWRITE`, `CULLING`, `NEAR_LODS`, `STACK_WINDOW` and `EXTENDED_HEIGHT` (bit 4, section 8) are implemented on both sides.
 
-This document is the only shared definition between the DHSupport plugin and the Alps DH Addon. Neither repository depends on the other's code. Both repositories follow this file. A change to the wire format changes this file first.
+This document is the only shared definition between the DHSupport plugin and Stacked Horizons. Neither repository depends on the other's code. Both repositories follow this file. A change to the wire format changes this file first.
 
 Plugin paths are relative to `src/main/java/no/jckf/dhsupport/`.
 

@@ -1,6 +1,6 @@
 package com.alpsbte.dhaddon.session;
 
-import com.alpsbte.dhaddon.AlpsDhAddon;
+import com.alpsbte.dhaddon.StackedHorizons;
 import com.alpsbte.dhaddon.net.ChannelCodec;
 import com.alpsbte.dhaddon.net.ChannelMessage;
 import com.alpsbte.dhaddon.net.ChannelProtocol;
@@ -31,7 +31,7 @@ final class SavedStackInfo {
 		try {
 			Files.write(folder.toPath().resolve(FILE_NAME), message);
 		} catch (IOException e) {
-			AlpsDhAddon.LOGGER.warn("Could not save the stack info in {}", folder, e);
+			StackedHorizons.LOGGER.warn("Could not save the stack info in {}", folder, e);
 		}
 	}
 
@@ -60,7 +60,7 @@ final class SavedStackInfo {
 				}
 			}
 		} catch (IOException | ChannelCodec.MalformedMessageException e) {
-			AlpsDhAddon.LOGGER.warn("Could not read the saved stack info {}", file, e);
+			StackedHorizons.LOGGER.warn("Could not read the saved stack info {}", file, e);
 		}
 		return null;
 	}

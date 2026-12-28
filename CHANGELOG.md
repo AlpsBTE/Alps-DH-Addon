@@ -2,7 +2,13 @@
 
 ## 1.0.0 (unreleased)
 
-First stable release. From here on, addon channel protocol v1, the `/dhaddon` commands and the `-Dalpsdhaddon.extendedHeight` flag only change in a breaking way with a 2.0.
+First stable release. From here on, addon channel protocol v1, the `/dhaddon` commands and the `-Dstackedhorizons.extendedHeight` flag only change in a breaking way with a 2.0.
+
+### Changed
+
+- Renamed project to Stacked Horizons, with the new mod ID `stacked-horizons`.
+- The flag `-Dalpsdhaddon.extendedHeight` is now `-Dstackedhorizons.extendedHeight`
+- Updated project icon
 
 ## 0.3.2-beta (2026-12-27)
 

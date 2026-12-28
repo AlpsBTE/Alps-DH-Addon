@@ -15,7 +15,10 @@ import org.spongepowered.asm.mixin.Overwrite;
 @Mixin(RenderDataPointUtil.class)
 public abstract class RenderDataPointUtilMixin {
 
-	/** @author Alps DH Addon @reason 13-bit Y */
+	/**
+	 * @author Alps BTE
+	 * @reason 13-bit Y
+	 */
 	@Overwrite
 	public static long createDataPoint(int alpha, int red, int green, int blue, int maxY, int minY, int skyLight, int blockLight, int material) {
 		if (RenderDataPointUtil.RUN_VALIDATION) {
@@ -27,25 +30,37 @@ public abstract class RenderDataPointUtilMixin {
 		return ExtendedHeight.createRender(alpha, red, green, blue, maxY, minY, skyLight, blockLight, material);
 	}
 
-	/** @author Alps DH Addon @reason 13-bit Y */
+	/**
+	 * @author Alps BTE
+	 * @reason 13-bit Y
+	 */
 	@Overwrite
 	public static short getYMax(long dataPoint) {
 		return (short) ExtendedHeight.renderMaxY(dataPoint);
 	}
 
-	/** @author Alps DH Addon @reason 13-bit Y */
+	/**
+	 * @author Alps BTE
+	 * @reason 13-bit Y
+	 */
 	@Overwrite
 	public static short getYMin(long dataPoint) {
 		return (short) ExtendedHeight.renderMinY(dataPoint);
 	}
 
-	/** @author Alps DH Addon @reason 13-bit Y */
+	/**
+	 * @author Alps BTE
+	 * @reason 13-bit Y
+	 */
 	@Overwrite
 	public static long setYMin(long dataPoint, int minY) {
 		return ExtendedHeight.setRenderMinY(dataPoint, minY);
 	}
 
-	/** @author Alps DH Addon @reason 13-bit Y */
+	/**
+	 * @author Alps BTE
+	 * @reason 13-bit Y
+	 */
 	@Overwrite
 	public static boolean hasZeroHeight(long dataPoint) {
 		return ExtendedHeight.renderZeroHeight(dataPoint);

@@ -26,10 +26,10 @@ import com.alpsbte.dhaddon.net.ChannelProtocol;
 public final class ExtendedHeight {
 
 	/**
-	 * Are the overwrites applied? On unless {@code -Dalpsdhaddon.extendedHeight=false}: then DH keeps its own
+	 * Are the overwrites applied? On unless {@code -Dstackedhorizons.extendedHeight=false}: then DH keeps its own
 	 * layout and {@code EXTENDED_HEIGHT} is not offered, so extended-height stacks fall back to per-world LODs.
 	 */
-	public static final boolean ENABLED = !"false".equalsIgnoreCase(System.getProperty("alpsdhaddon.extendedHeight"));
+	public static final boolean ENABLED = !"false".equalsIgnoreCase(System.getProperty("stackedhorizons.extendedHeight"));
 
 	/** Highest storable Y, and the highest exclusive top of a data point. */
 	public static final int MAX_Y = ChannelProtocol.EXTENDED_WINDOW_HEIGHT;

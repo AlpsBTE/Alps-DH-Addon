@@ -2,15 +2,12 @@
 <br />
 
 <p align="Center">
-  <img src="src/main/resources/assets/alps-dh-addon/icon.png" width="160" alt="Alps DH Addon Logo" />
+  <img src="src/main/resources/assets/stacked-horizons/icon.png" width="160" alt="Stacked Horizons Logo" />
 </p>
 
-<h1 align="Center">Distant Horizons Addon (for Alps BTE)</h1>
+<h1 align="Center">Stacked Horizons (DH Addon)</h1>
 
-<p align="Center">
-  <b>Renders vertically stacked worlds as one continuous horizon in Distant Horizons.</b>
-  <br/><br/>
-</p>
+<p align="Center"><strong>Stacked Horizons</strong> is a client-side Fabric addon for <a href="https://modrinth.com/mod/distanthorizons">Distant Horizons</a> made especially for the <a href="https://alps-bte.com/">Alps BTE</a> Build the Earth network. Not an official Distant Horizons project.</p>
 
 <p align="Center">
     <a href="https://github.com/BuildTheEarth"><img src="https://img.shields.io/badge/project-community-orange.svg?colorA=3c3c3c&label=BuildTheEarth" alt="BuildTheEarth"></a>
@@ -18,30 +15,26 @@
     <a href="COPYING.LESSER"><img src="https://img.shields.io/badge/license-LGPL--3.0-blue" alt="license"></a>
 </p>
 
-Client-only Fabric addon for [Distant Horizons](https://modrinth.com/mod/distanthorizons) that renders world stacks: several worlds stacked on top of each other show up as one continuous horizon. Made for the [Alps BTE](https://alps-bte.com) Build the Earth network, where the Alps are taller than Minecraft's build height and are split into vertically stacked worlds. Not an official Distant Horizons project.
+The Alps are taller than Minecraft's build height, so the network splits the terrain into several worlds stacked on top of each other. Without this addon, Distant Horizons only shows the world you are standing in, so from a summit in the upper world the valleys below are missing. With the addon, every layer of a stack shows up as one continuous horizon.
 
 ![View up a valley: without the addon the mountains are cut off flat, with it the snowy summits from the world above are visible](docs/images/comparison-dh-addon-peaks.gif)
 
 > [!IMPORTANT]
-> The addon needs the [Alps fork of the DHSupport server plugin](https://github.com/AlpsBTE/Alps-Distant-Horizons), which sends the stack information over its own channel. In singleplayer and on other servers DH works as usual, so the addon can stay installed everywhere.
+> The addon needs the [Alps fork of the DHSupport server plugin](https://github.com/AlpsBTE/Alps-Distant-Horizons), which sends the stack information over its own protocol channel. In singleplayer and on other servers DH works as usual, so the addon can stay installed everywhere.
 
 ## How it works
 
 The server decides everything. The addon announces what this client can do, the plugin answers with the stacks it serves and the features it enables for each one, and the addon switches those on only while the player is in a layer of that stack.
 
-| Feature | What it does |
-|---|---|
-| no-overwrite | The client keeps the server's combined stack LODs instead of replacing them with single-world ones built from loaded chunks |
-| culling | DH's culling box spans the whole stack, so peaks from other layers don't vanish when only their top is in view, and keep their extra detail when you zoom in |
-| near LODs | Lets the neighbouring layer's LODs render close to the camera, through DH's overdraw prevention (API override, never written to the player's config) |
-| stack window | Lines every layer's LODs up in one shared Y window, so the layer below is visible from the layer above |
-| extended height | The window holds 8191 blocks instead of 4095, so summits above 4095 blocks over the window base are not cut off. The server turns it on per stack (`addon.extended_height`) |
+<ul>
+  <li><strong>Combined LODs</strong>: keeps the server's combined LODs for the whole stack, so they aren't overwritten by single-world LODs built from loaded chunks.</li>
+  <li><strong>Stack culling</strong>: peaks from other layers stay visible even when only their tops are in view.</li>
+  <li><strong>Near LODs</strong>: LODs from the neighbouring layer can render close to the camera.</li>
+  <li><strong>Stack window</strong>: places every layer in one shared height range, so you can see the layer below from the layer above.</li>
+  <li><strong>Extended height</strong>: stacks taller than 4095 blocks render completely, up to 8191 blocks, so summits aren't cut off.</li>
+</ul>
 
-Each feature is only offered to the server if its DH hook passed the startup check. A DH update that breaks a hook switches off that one feature instead of crashing the game.
-
-Extended height gives LOD heights a 13th bit, stored in otherwise unused bits of DH's data point ([protocol section 8](docs/addon-channel-protocol.md#8-data-point-layout-with-extended_height)). Everything below 4096 blocks keeps exactly DH's layout, so existing local LODs stay valid. To use DH's own layout instead, start the game with `-Dalpsdhaddon.extendedHeight=false`; extended-height stacks then show per-world LODs.
-
-The addon keeps the stack information next to DH's local LODs, so they are also drawn at the right height when DH loads them without the server. The file is written the first time you enter the stack.
+Extended height gives LOD heights a 13th bit, stored in otherwise unused bits of DH's data point ([protocol section 8](docs/addon-channel-protocol.md#8-data-point-layout-with-extended_height)). Everything below 4096 blocks keeps exactly DH's layout, so existing local LODs stay valid. To use DH's own layout instead, start the game with `-Dstackedhorizons.extendedHeight=false`; extended-height stacks then show per-world LODs.
 
 ## Requirements
 
@@ -52,7 +45,7 @@ The addon keeps the stack information next to DH's local LODs, so they are also 
 | Fabric API | `fabric-command-api-v2` and `fabric-networking-api-v1` (both included in DH's jar) |
 | Distant Horizons | 3.5.0 (works back to 3.4.0) |
 | Java | 25 |
-| Server | [Alps-Distant-Horizons](https://github.com/AlpsBTE/Alps-Distant-Horizons) 0.15.0-alps.5 or newer (DHSupport with the `dhsupport:addon` channel; older versions do not speak DH 3.4.0's protocol 17) |
+| Server | [Alps-Distant-Horizons](https://github.com/AlpsBTE/Alps-Distant-Horizons) 0.15.0-alps.5 or newer |
 
 ## Installation
 
@@ -60,36 +53,33 @@ Put the addon's jar into your `mods` folder next to Distant Horizons, then join 
 
 ## Commands
 
-| Command | |
-|---|---|
-| `/dhaddon` | Status: server connection, current stack layer, features, hook check. Hover for details, click the buttons |
-| `/dhaddon stacks` | Every stack the server announced, with its layers |
-| `/dhaddon debug` | Hook results, offered features, hook counters, last culling pass, overdraw values |
-| `/dhaddon reconnect` | Sends the handshake again |
-| `/dhaddon rebuild` | Rebuilds DH's buffers from local data (no re-download) |
+<ul>
+  <li><code>/dhaddon</code>: Status: server connection, current layer, active features</li>
+  <li><code>/dhaddon stacks</code>: Lists all world stacks the server announced</li>
+  <li><code>/dhaddon debug</code>: Detailed diagnostics for bug reports</li>
+  <li><code>/dhaddon reconnect</code>: Repeats the handshake with the server</li>
+  <li><code>/dhaddon rebuild</code>: Rebuilds Distant Horizons render buffers from local data</li>
+</ul>
 
 ## Building
 
 ```
 ./gradlew build       # jar in build/libs/, runs the unit tests
-./gradlew test        # codec against the protocol example bytes, session, culling box, near LODs, feature check,
-					  # data point layouts against DH's own, audit of the DH jar for code that packs data points itself, zoom hook targets
+./gradlew test        # unit tests, plus compatibility checks against the DH jar
 ./gradlew runClient   # dev client with DH 3.5.0, game dir in run/
 ```
-
-Gradle picks a Java 25 toolchain by itself (`gradle/gradle-daemon-jvm.properties`), even if `JAVA_HOME` points to an older JDK.
 
 ### Layout
 
 ```
 src/main/java/com/alpsbte/dhaddon/
-  AlpsDhAddon.java   entrypoint: self-check, DH events, culling override, commands
-  session/           addon channel (Hello out, Welcome and StackInfo in) and the stack session
-  feature/           near LODs, stack culling, hook counters
-  command/           /dhaddon and its chat formatting
-  net/               wire format: protocol constants, messages, codec, Fabric payload
-  compat/            mixin config plugin, startup check of the feature hooks, feature bits
-  mixin/             no-overwrite, window base, zoom range and data point layout (extended height) mixins
+  StackedHorizons.java  entrypoint
+  session/              server handshake and stack session
+  feature/              near LODs, stack culling
+  command/              /dhaddon
+  net/                  wire format and codec
+  compat/               startup checks, feature bits
+  mixin/                hooks into Distant Horizons
 ```
 
 ### Protocol
@@ -98,7 +88,7 @@ The addon and the server plugin share no code. Both follow [`docs/addon-channel-
 
 ## Issues
 
-Report bugs on the [issue tracker](https://github.com/AlpsBTE/Alps-DH-Addon/issues). Include the output of `/dhaddon debug`.
+Report bugs on the [issue tracker](https://github.com/AlpsBTE/Stacked-Horizons/issues). Include the output of `/dhaddon debug`.
 
 ## License
 

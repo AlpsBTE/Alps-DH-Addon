@@ -1,6 +1,6 @@
 package com.alpsbte.dhaddon.feature;
 
-import com.alpsbte.dhaddon.AlpsDhAddon;
+import com.alpsbte.dhaddon.StackedHorizons;
 import com.alpsbte.dhaddon.net.ChannelProtocol;
 import com.alpsbte.dhaddon.session.StackSession;
 import com.seibel.distanthorizons.api.DhApi;
@@ -30,7 +30,7 @@ public final class NearLods {
 	private static final float MIN = 0.05f;
 	private static final float MAX = 1.0f;
 
-	private static final String API_USER = "Alps DH Addon";
+	private static final String API_USER = "Stacked Horizons";
 
 	/** What {@link #refresh()} last set; null if nothing of ours is in effect. */
 	private static Float applied;
@@ -52,7 +52,7 @@ public final class NearLods {
 	 * Sets or clears the API override to match the stack session. Called from the render thread
 	 * (network handlers, DH init) and DH's level events, so it's synchronized. Clears only an
 	 * override this addon set, never one of another mod. Does nothing until DH is initialised;
-	 * {@link AlpsDhAddon} calls it again then.
+	 * {@link StackedHorizons} calls it again then.
 	 */
 	public static synchronized void refresh() {
 		if (DhApi.Delayed.configs == null) {
@@ -66,14 +66,14 @@ public final class NearLods {
 		IDhApiConfigValue<Float> entry = entry();
 		if (next == null) {
 			withdraw(entry);
-			AlpsDhAddon.LOGGER.info("Near LODs off, overdraw prevention back to {}", entry.getValue());
+			StackedHorizons.LOGGER.info("Near LODs off, overdraw prevention back to {}", entry.getValue());
 		} else if (entry.setValue(next, API_USER)) {
-			AlpsDhAddon.LOGGER.info("Near LODs on: overdraw prevention {}", next);
+			StackedHorizons.LOGGER.info("Near LODs on: overdraw prevention {}", next);
 		} else {
 			// Withdraw our previous value if there is one, and try again on the next refresh.
 			withdraw(entry);
 			applied = null;
-			AlpsDhAddon.LOGGER.warn("DH refused the overdraw prevention override {}, using DH's own value; tried again on the next change", next);
+			StackedHorizons.LOGGER.warn("DH refused the overdraw prevention override {}, using DH's own value; tried again on the next change", next);
 			return;
 		}
 		applied = next;

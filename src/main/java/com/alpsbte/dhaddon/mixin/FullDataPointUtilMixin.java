@@ -13,7 +13,10 @@ import org.spongepowered.asm.mixin.Overwrite;
 @Mixin(FullDataPointUtil.class)
 public abstract class FullDataPointUtilMixin {
 
-	/** @author Alps DH Addon @reason 13-bit Y */
+	/**
+	 * @author Alps BTE
+	 * @reason 13-bit Y
+	 */
 	@Overwrite
 	public static long encode(int id, int height, int bottomY, byte blockLight, byte skyLight) throws DataCorruptedException {
 		if (FullDataPointUtil.RUN_VALIDATION) {
@@ -22,7 +25,10 @@ public abstract class FullDataPointUtilMixin {
 		return ExtendedHeight.encodeFull(id, height, bottomY, blockLight, skyLight);
 	}
 
-	/** @author Alps DH Addon @reason 13-bit Y */
+	/**
+	 * @author Alps BTE
+	 * @reason 13-bit Y
+	 */
 	@Overwrite
 	public static void validateData(int id, int height, int bottomY, byte blockLight, byte skyLight) throws DataCorruptedException {
 		String problem = ExtendedHeight.fullDataProblem(id, height, bottomY, blockLight, skyLight);
@@ -31,37 +37,55 @@ public abstract class FullDataPointUtilMixin {
 		}
 	}
 
-	/** @author Alps DH Addon @reason 13-bit Y */
+	/**
+	 * @author Alps BTE
+	 * @reason 13-bit Y
+	 */
 	@Overwrite
 	public static int getId(long dataPoint) {
 		return ExtendedHeight.fullId(dataPoint);
 	}
 
-	/** @author Alps DH Addon @reason 13-bit Y */
+	/**
+	 * @author Alps BTE
+	 * @reason 13-bit Y
+	 */
 	@Overwrite
 	public static int getHeight(long dataPoint) {
 		return ExtendedHeight.fullHeight(dataPoint);
 	}
 
-	/** @author Alps DH Addon @reason 13-bit Y */
+	/**
+	 * @author Alps BTE
+	 * @reason 13-bit Y
+	 */
 	@Overwrite
 	public static int getBottomY(long dataPoint) {
 		return ExtendedHeight.fullBottomY(dataPoint);
 	}
 
-	/** @author Alps DH Addon @reason 13-bit Y */
+	/**
+	 * @author Alps BTE
+	 * @reason 13-bit Y
+	 */
 	@Overwrite
 	public static long setId(long dataPoint, int id) {
 		return ExtendedHeight.setFullId(dataPoint, id);
 	}
 
-	/** @author Alps DH Addon @reason 13-bit Y */
+	/**
+	 * @author Alps BTE
+	 * @reason 13-bit Y
+	 */
 	@Overwrite
 	public static long setHeight(long dataPoint, int height) {
 		return ExtendedHeight.setFullHeight(dataPoint, height);
 	}
 
-	/** @author Alps DH Addon @reason 13-bit Y */
+	/**
+	 * @author Alps BTE
+	 * @reason 13-bit Y
+	 */
 	@Overwrite
 	public static long setBottomY(long dataPoint, int bottomY) {
 		return ExtendedHeight.setFullBottomY(dataPoint, bottomY);

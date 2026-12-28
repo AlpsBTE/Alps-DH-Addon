@@ -41,7 +41,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class ClientLevelWrapperMixin {
 
 	@ModifyReturnValue(method = "getMinHeight", at = @At("RETURN"))
-	private int alpsDhAddon$windowBase(int original) {
+	private int stackedHorizons$windowBase(int original) {
 		// Hot path: without a stack window this is one volatile read.
 		StackSession.ActiveLayer layer = StackSession.layerFor(this, ChannelProtocol.Feature.STACK_WINDOW);
 		if (layer == null) {
@@ -52,7 +52,7 @@ public abstract class ClientLevelWrapperMixin {
 	}
 
 	@Inject(method = "setDhLevel", at = @At("HEAD"))
-	private void alpsDhAddon$integratedLevelLoad(IDhLevel dhLevel, CallbackInfo ci) {
+	private void stackedHorizons$integratedLevelLoad(IDhLevel dhLevel, CallbackInfo ci) {
 		if (dhLevel instanceof DhClientServerLevel level) {
 			// The server wrapper's folder: DH's integrated save structure only accepts server wrappers.
 			StackSession.onLevelLoad((IClientLevelWrapper) this, level.getServerLevelWrapper().getDhSaveFolder());

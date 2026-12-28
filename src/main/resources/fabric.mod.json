@@ -1,27 +1,27 @@
 {
 	"schemaVersion": 1,
-	"id": "alps-dh-addon",
+	"id": "stacked-horizons",
 	"version": "${version}",
-	"name": "Distant Horizons Addon (for Alps BTE)",
-	"description": "Client addon for Distant Horizons that renders server-side world stacks. Not an official Distant Horizons project.",
+	"name": "Stacked Horizons (DH Addon)",
+	"description": "Shows vertically stacked worlds as one continuous horizon in Distant Horizons. Not an official Distant Horizons project.",
 	"authors": [
 		"Alps BTE"
 	],
 	"contact": {
-		"sources": "https://github.com/AlpsBTE/Alps-DH-Addon",
-		"issues": "https://github.com/AlpsBTE/Alps-DH-Addon/issues"
+		"sources": "https://github.com/AlpsBTE/Stacked-Horizons",
+		"issues": "https://github.com/AlpsBTE/Stacked-Horizons/issues"
 	},
 	"license": "LGPL-3.0-only",
-	"icon": "assets/alps-dh-addon/icon.png",
+	"icon": "assets/stacked-horizons/icon.png",
 	"environment": "client",
 	"entrypoints": {
 		"client": [
-			"com.alpsbte.dhaddon.AlpsDhAddon"
+			"com.alpsbte.dhaddon.StackedHorizons"
 		]
 	},
 	"mixins": [
 		{
-			"config": "alps-dh-addon.mixins.json",
+			"config": "stacked-horizons.mixins.json",
 			"environment": "client"
 		}
 	],
@@ -33,5 +33,8 @@
 		"fabric-command-api-v2": "*",
 		"fabric-networking-api-v1": "*",
 		"distanthorizons": ">=3.4.0 <3.5.1"
+	},
+	"breaks": {
+		"alps-dh-addon": "*"
 	}
 }
